@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<title>Health Education QBank</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg1:#16191f;--bg-card:#1f242d;--bg-surface:#252b36;--border-card:#323946;--primary:#6c92b8;--primary-dark:#54779c;--accent:#b89c5e;--danger:#b86565;--success:#5c946b;--text:#d5dbe3;--muted:#9aa4b2;--radius:14px;--shadow:0 4px 14px rgba(0,0,0,0.28);--max-width:620px}
+body.light{--bg1:#d8dde3;--bg-card:#e5e8ec;--bg-surface:#eceef1;--border-card:#c2c9d2;--primary:#456888;--primary-dark:#375470;--accent:#9a7b3e;--danger:#9a4b4b;--success:#3f6e49;--text:#2c323b;--muted:#4e5764;--shadow:0 2px 10px rgba(30,41,59,0.08);background:#d8dde3!important}
+body{font-family:"Segoe UI","Cairo","Tahoma",sans-serif;background:var(--bg1);min-height:100vh;color:var(--text);display:flex;flex-direction:column;align-items:center;padding:12px 10px;transition:background .3s,color .25s}
+.app{width:100%;max-width:var(--max-width);position:relative;z-index:1}
+.top-header{text-align:center;padding:8px 0 4px}
+.top-header h1{font-size:1.6rem;font-weight:800;color:var(--text)}
+.top-header .sub{font-size:.92rem;color:var(--primary);font-weight:700;margin-top:2px}
+.top-header .creator{font-size:.74rem;color:var(--muted);margin-top:4px}
+.top-header .creator .name{color:var(--text);font-weight:700}
+.theme-toggle-wrap{display:flex;justify-content:flex-end;margin-bottom:8px}
+.theme-toggle{display:flex;background:var(--bg-card);border:1px solid var(--border-card);border-radius:30px;padding:3px;gap:2px}
+.theme-toggle button{background:transparent;border:none;padding:4px 12px;border-radius:30px;font-size:.78rem;color:var(--muted);cursor:pointer;transition:.2s;font-weight:600}
+.theme-toggle button.active{background:var(--primary);color:#eceef1;font-weight:700}
+.card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 14px;margin-bottom:14px;color:var(--text)}
+.card-title{margin:0 0 12px;font-size:1rem;border-inline-start:3px solid var(--primary);padding-inline-start:10px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.card-title i{color:var(--accent);margin-left:6px}
+.card-title-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.card-title .select-all-btn{background:var(--bg-surface);border:1px solid var(--border-card);color:var(--text);border-radius:10px;padding:3px 10px;font-size:.72rem;cursor:pointer;transition:.15s;font-weight:600}
+.card-title .select-all-btn:hover{background:var(--primary);color:#eceef1;border-color:var(--primary)}
+.card-title .pdf-all-btn{background:var(--bg-surface);border:1px solid var(--border-card);color:var(--danger);border-radius:10px;padding:3px 10px;font-size:.72rem;cursor:pointer;transition:.15s;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.card-title .pdf-all-btn i{color:inherit;margin-left:0}
+.card-title .pdf-all-btn:hover{background:var(--danger);color:#eceef1;border-color:var(--danger)}
+.action-icons{display:flex;justify-content:space-around;gap:6px;flex-wrap:wrap}
+.action-icon{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px 14px;border-radius:12px;border:1.5px solid transparent;background:transparent;color:var(--muted);font-size:.72rem;font-weight:600;min-width:56px}
+.action-icon .icon{font-size:1.35rem}
+.action-icon .label{font-size:.66rem}
+.action-icon.active{border-color:var(--primary);background:var(--bg-surface);color:var(--text)}
+.sub-options{display:none;padding:8px 10px;margin-top:6px;background:var(--bg-surface);border-radius:12px;border:1px solid var(--border-card);flex-wrap:wrap;gap:6px;justify-content:center}
+.sub-options.show{display:flex}
+.sub-options .action-btn{border:1px solid var(--border-card);background:var(--bg-card);border-radius:10px;padding:5px 15px;font-size:.78rem;font-weight:600;color:var(--muted);cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.sub-options .action-btn.active{border-color:var(--primary);background:var(--primary);color:#eceef1}
+.section-list{display:flex;flex-direction:column;gap:8px;overflow:visible}
+.lecture-group{border:1px solid var(--border-card);border-radius:12px;background:var(--bg-surface);overflow:hidden}
+.lecture-header{display:flex;align-items:center;justify-content:space-between;padding:10px;gap:8px;cursor:pointer;background:var(--bg-surface);border-bottom:1px solid transparent;transition:.15s}
+.lecture-group.expanded .lecture-header{border-bottom-color:var(--border-card)}
+.lec-check-wrap{display:inline-flex;align-items:center;justify-content:center;padding:3px;cursor:pointer;flex-shrink:0}
+.lec-check{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;color:#eceef1;background:var(--bg-card)}
+.lecture-header.active .lec-check{background:var(--primary);border-color:var(--primary)}
+.lecture-header.partial .lec-check{background:var(--accent);border-color:var(--accent)}
+.lec-title-wrap{flex:1;min-width:0;text-align:right}
+.lec-title{font-size:.88rem;font-weight:700;line-height:1.4;color:var(--text);display:block}
+.lec-sub-meta{font-size:.72rem;color:var(--muted);margin-top:2px;display:block}
+.lec-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.lec-expand-icon{color:var(--muted);font-size:.82rem;transition:transform .2s;margin-inline-start:2px}
+.lecture-group.expanded .lec-expand-icon{transform:rotate(180deg)}
+.lecture-parts{display:none;flex-direction:column;gap:6px;padding:8px;background:var(--bg-card)}
+.lecture-group.expanded .lecture-parts{display:flex}
+.section-item{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border-card);border-radius:10px;padding:8px 10px;transition:all .15s;color:var(--text);gap:7px;background:var(--bg-surface)}
+.section-item.active{border-color:var(--primary)}
+.part-check-btn{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--muted);background:var(--bg-card);color:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:.65rem;cursor:pointer;flex-shrink:0}
+.section-item.active .part-check-btn{background:var(--primary);border-color:var(--primary);color:#eceef1}
+.section-item .sec-title{flex:1;min-width:0;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.section-item .part-ar{direction:rtl;text-align:right;font-size:.84rem;font-weight:700;color:var(--text);line-height:1.35}
+.section-item .part-en{direction:ltr;text-align:left;font-size:.75rem;color:var(--muted);font-weight:600;line-height:1.3}
+.part-btns{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.play-part-btn{background:var(--primary);border:none;color:#eceef1;cursor:pointer;font-size:.72rem;padding:4px 8px;border-radius:8px;display:inline-flex;align-items:center;gap:3px;font-weight:700;flex-shrink:0}
+.play-part-btn:hover{background:var(--primary-dark)}
+.section-item .cnt,.lecture-header .cnt{background:var(--bg-card);border:1px solid var(--border-card);border-radius:20px;padding:2px 8px;font-size:.7rem;color:var(--text);font-weight:700;min-width:32px;text-align:center;flex-shrink:0}
+.lecture-header .info-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:0 4px;flex-shrink:0}
+.lecture-header .info-btn:hover{color:var(--primary)}
+.pdf-btn{background:var(--bg-card);border:1px solid var(--border-card);color:var(--danger);cursor:pointer;font-size:.74rem;padding:4px 7px;border-radius:8px;display:inline-flex;align-items:center;gap:3px;font-weight:700;transition:.15s;flex-shrink:0}
+.pdf-btn:hover{background:var(--danger);color:#eceef1;border-color:var(--danger)}
+#section-explanation{margin-top:12px;padding:14px;background:var(--bg-surface);border-radius:var(--radius);border:1px solid var(--border-card);display:none}
+#section-explanation.show{display:block}
+.explain-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.explain-controls{display:flex;gap:6px;align-items:center}
+.explain-controls .lang-btn{background:var(--bg-card);border:1px solid var(--border-card);color:var(--muted);padding:4px 10px;border-radius:20px;font-size:.72rem;cursor:pointer;font-weight:600}
+.explain-controls .lang-btn.active{border-color:var(--primary);background:var(--primary);color:#eceef1}
+.explain-controls .close-explain{background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer}
+.explain-controls .close-explain:hover{color:var(--danger)}
+#explain-text{font-size:.9rem;line-height:1.9;color:var(--text);background:var(--bg-card);border:1px solid var(--border-card);padding:12px;border-radius:10px;min-height:60px;white-space:pre-wrap}
+#explain-text.en{direction:ltr;text-align:left}
+#explain-text.ar{direction:rtl;text-align:right}
+.big-btn{width:100%;padding:13px;border:none;border-radius:12px;background:var(--primary);color:#eceef1;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:all .15s;position:relative;overflow:hidden;margin-bottom:14px}
+.big-btn:hover{background:var(--primary-dark)}
+.big-btn.secondary{background:var(--bg-surface);color:var(--text);border:1px solid var(--border-card)}
+.big-btn.warn{background:var(--accent);color:#eceef1}
+.big-btn.danger{background:var(--danger);color:#eceef1}
+.big-btn:disabled{opacity:.45;cursor:not-allowed}
+.stats-row{display:flex;justify-content:space-around;gap:8px;text-align:center;margin:6px 0}
+.stats-row .stat .num{font-size:1.4rem;font-weight:800;color:var(--text)}
+.stats-row .stat .lbl{font-size:.74rem;color:var(--muted)}
+.progress-stats{display:flex;align-items:center;gap:16px}
+.progress-ring{position:relative;width:70px;height:70px;flex-shrink:0}
+.progress-ring svg{transform:rotate(-90deg);width:70px;height:70px}
+.progress-ring .bg{fill:none;stroke:var(--border-card);stroke-width:6}
+.progress-ring .fg{fill:none;stroke:var(--primary);stroke-width:6;stroke-linecap:round;stroke-dasharray:176;stroke-dashoffset:176;transition:stroke-dashoffset .6s}
+.progress-ring .center-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;color:var(--text)}
+.weak-link{margin-top:10px;font-size:.78rem;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:6px}
+.weak-link i{color:var(--accent)}
+.action-row-bottom{display:flex;gap:8px;margin-top:10px}
+.action-row-bottom .big-btn{flex:1;font-size:.8rem;padding:8px;margin-top:0;margin-bottom:0}
+#screen-quiz,#screen-results{display:none}
+#screen-quiz.active,#screen-results.active{display:block}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:8px;font-weight:600}
+#timer-badge{font-weight:700;font-size:.8rem;background:var(--bg-card);padding:2px 12px;border-radius:30px;border:1px solid var(--border-card);color:var(--text)}
+#timer-badge.warn{border-color:var(--accent);color:var(--accent)}
+#timer-badge.danger{border-color:var(--danger);color:var(--danger)}
+.progress-wrap{background:var(--border-card);border-radius:30px;height:5px;overflow:hidden;margin-bottom:10px}
+.progress-bar{height:100%;background:var(--primary);width:0%;transition:width .3s}
+.quiz-part-nav{display:flex;align-items:center;gap:6px;margin-bottom:10px;background:var(--bg-card);border:1px solid var(--border-card);padding:6px 8px;border-radius:12px}
+.part-nav-btn{background:var(--bg-surface);border:1px solid var(--border-card);color:var(--text);border-radius:8px;padding:6px 9px;font-size:.76rem;font-weight:700;cursor:pointer;flex-shrink:0}
+.part-nav-btn:disabled{opacity:.4;cursor:not-allowed}
+.part-select{flex:1;min-width:0;background:var(--bg-surface);color:var(--text);border:1px solid var(--border-card);border-radius:8px;padding:6px 8px;font-size:.8rem;font-weight:600;font-family:inherit;cursor:pointer}
+.grid-toggle-btn{background:var(--bg-surface);border:1px solid var(--border-card);color:var(--text);padding:4px 10px;border-radius:10px;font-size:.75rem;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-weight:600}
+#questions-grid-container{margin-bottom:12px;padding:12px;background:var(--bg-card);border-radius:12px;border:1px solid var(--border-card);display:none}
+#questions-grid-container.show{display:block}
+.grid-title{font-size:.76rem;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.q-grid-scroll{max-height:240px;overflow-y:auto;padding-inline-end:4px}
+.q-grid-group-title{font-size:.75rem;font-weight:700;color:var(--text);margin:8px 0 5px;padding-bottom:3px;border-bottom:1px solid var(--border-card)}
+.q-grid-group-title:first-child{margin-top:0}
+.q-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:6px}
+.grid-btn{width:100%;height:34px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:.8rem;font-weight:700;border:1px solid var(--border-card);background:var(--bg-surface);color:var(--text);cursor:pointer}
+.grid-btn.current{border:2px solid var(--primary)!important;font-weight:900}
+.grid-btn.answered-correct{background:var(--success)!important;border-color:var(--success)!important;color:#eceef1!important}
+.grid-btn.answered-wrong{background:var(--danger)!important;border-color:var(--danger)!important;color:#eceef1!important}
+.q-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.q-tag{display:inline-block;background:var(--bg-surface);color:var(--text);font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:10px;border:1px solid var(--border-card)}
+.q-en{font-size:1.04rem;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.65;direction:ltr;text-align:left;word-wrap:break-word}
+.q-ar{font-size:.96rem;color:var(--text);background:var(--bg-surface);border-inline-start:3px solid var(--primary);padding:9px 11px;border-radius:8px;margin-bottom:14px;line-height:1.75;direction:rtl;text-align:right;word-wrap:break-word;font-weight:600}
+.options{display:flex;flex-direction:column;gap:8px}
+.option{display:flex;flex-direction:column;gap:4px;border:1px solid var(--border-card);border-radius:12px;padding:10px 13px;cursor:pointer;transition:all .15s;background:var(--bg-surface)}
+.option-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;direction:ltr}
+.option .opt-en{font-weight:700;color:var(--text);font-size:.94rem;flex:1;direction:ltr;text-align:left;line-height:1.5}
+.option .opt-ar{color:var(--muted);font-size:.87rem;direction:rtl;text-align:right;line-height:1.55;font-weight:600}
+.option .mark{font-size:1.05rem;width:24px;text-align:center;flex-shrink:0}
+.option.selected{border:2px solid var(--primary)}
+.option.correct{border:2px solid var(--success);background:rgba(63,110,73,0.14)}
+.option.wrong{border:2px solid var(--danger);background:rgba(154,75,75,0.14)}
+.option.disabled{cursor:default}
+.feedback-box{margin-top:12px;padding:12px;border-radius:12px;font-size:.9rem;line-height:1.7;color:var(--text);border:1px solid var(--border-card);background:var(--bg-surface)}
+.feedback-box.correct{border-inline-start:4px solid var(--success)}
+.feedback-box.wrong{border-inline-start:4px solid var(--danger)}
+.feedback-box .fb-title{font-weight:800;margin-bottom:4px}
+.nav-row{display:flex;gap:8px;margin-top:12px}
+.nav-row .big-btn{flex:1;margin-top:0;margin-bottom:0;font-size:.88rem;padding:10px}
+.score-circle{width:120px;height:120px;border-radius:50%;margin:8px auto 14px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:conic-gradient(var(--primary) calc(var(--pct)*1%),var(--border-card) 0);position:relative}
+.score-circle::before{content:"";position:absolute;width:90px;height:90px;background:var(--bg-card);border-radius:50%}
+.score-circle .pct{position:relative;font-size:1.7rem;font-weight:900;color:var(--text)}
+.score-circle .lbl{position:relative;font-size:.72rem;color:var(--muted)}
+.mistake-item{border:1px solid var(--border-card);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--bg-surface)}
+.mistake-item .m-q{font-weight:700;margin-bottom:4px;direction:ltr;text-align:left}
+.mistake-item .m-you{color:var(--danger);font-size:.84rem;font-weight:600}
+.mistake-item .m-correct{color:var(--success);font-size:.84rem;font-weight:600}
+.mistake-toggle{background:var(--bg-card);border:1px solid var(--border-card);border-radius:8px;padding:4px 12px;cursor:pointer;color:var(--text);font-size:.76rem;margin-top:6px;font-weight:600}
+.mistake-detail{margin-top:10px;border:1px solid var(--border-card);border-radius:10px;padding:12px;background:var(--bg-card);direction:ltr;text-align:left}
+.mistake-detail .opt-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border-card);gap:8px}
+.mistake-detail .opt-row:last-child{border-bottom:none}
+.mistake-detail .opt-label{flex:1;font-size:.85rem}
+.mistake-detail .opt-status{font-size:1rem;margin-left:8px}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:.74rem;margin-top:18px;margin-bottom:8px}
+footer .name{color:var(--primary);font-weight:700}
+.word-en{display:inline-block;cursor:default;transition:background .15s,transform .1s;padding:1px 2px;border-radius:4px;direction:ltr}
+.word-en.speaking{background:rgba(154,123,62,0.28)}
+.speech-hint{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--bg-card);color:var(--text);padding:6px 18px;border-radius:30px;font-size:.8rem;pointer-events:none;opacity:0;transition:opacity .25s;z-index:999;border:1px solid var(--border-card);box-shadow:var(--shadow)}
+.speech-hint.show{opacity:1}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,0.18);transform:scale(0);animation:rippleAnim .45s linear;pointer-events:none}
+@keyframes rippleAnim{to{transform:scale(3);opacity:0}}
+.tf-badge{display:inline-block;font-size:.65rem;font-weight:700;padding:1px 8px;border-radius:10px;margin-right:6px;background:var(--bg-card);border:1px solid var(--border-card);color:var(--primary)}
+@media(max-width:480px){body{padding:8px 6px}.app{max-width:100%}.top-header h1{font-size:1.4rem}.card{padding:12px 10px}.action-icon{padding:4px 8px;min-width:46px}.action-icon .icon{font-size:1.2rem}.q-en{font-size:.98rem}.q-ar{font-size:.9rem}.option{padding:9px 10px}.big-btn{font-size:.9rem;padding:10px}.score-circle{width:100px;height:100px}.score-circle::before{width:75px;height:75px}.score-circle .pct{font-size:1.5rem}.progress-ring{width:56px;height:56px}.progress-ring svg{width:56px;height:56px}}
+.pdf-modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.62);display:none;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.pdf-modal-backdrop.show{display:flex}
+.pdf-modal{width:100%;max-width:440px;background:var(--bg-card);border:1px solid var(--border-card);border-radius:16px;padding:18px 16px;color:var(--text);box-shadow:var(--shadow)}
+.pdf-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border-card)}
+.pdf-modal-title{font-size:1rem;font-weight:800;display:flex;align-items:center;gap:8px;color:var(--text)}
+.pdf-modal-title i{color:var(--danger)}
+.pdf-modal-close{background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:4px}
+.pdf-modal-sub{font-size:.82rem;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.pdf-opt-group{margin-bottom:12px}
+.pdf-opt-label{font-size:.78rem;font-weight:700;margin-bottom:6px;display:block;color:var(--text)}
+.pdf-radio-list{display:flex;flex-direction:column;gap:6px}
+.pdf-radio-item,.pdf-check-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border-card);border-radius:10px;cursor:pointer;font-size:.82rem;background:var(--bg-surface);color:var(--text)}
+.pdf-radio-item input,.pdf-check-row input{accent-color:var(--primary);cursor:pointer;width:16px;height:16px}
+.pdf-progress-wrap{display:none;margin:10px 0 12px;padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border-card)}
+.pdf-progress-wrap.show{display:block}
+.pdf-progress-text{font-size:.78rem;margin-bottom:6px;font-weight:700;color:var(--primary);text-align:center}
+.pdf-progress-track{height:6px;border-radius:10px;background:var(--border-card);overflow:hidden}
+.pdf-progress-fill{height:100%;width:0%;background:var(--primary);transition:width .2s}
+.pdf-actions{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.pdf-actions .big-btn{margin-bottom:0;padding:11px;font-size:.9rem}
+#print-area{display:none;background:#fff;color:#1e293b;direction:rtl;font-family:"Tahoma","Segoe UI","Cairo",sans-serif}
+.pdf-page-box{width:794px;background:#fff;color:#1e293b;padding:30px 36px;font-family:"Tahoma","Segoe UI","Cairo",sans-serif;direction:rtl}
+.pdf-doc-header{border:2px solid #375470;border-radius:12px;padding:14px 16px;margin-bottom:14px;background:#f1f5f9;text-align:center}
+.pdf-doc-header h2{font-size:18px;color:#1e293b;margin-bottom:4px}
+.pdf-doc-header .pdf-sec-name{font-size:14px;font-weight:700;color:#334155;margin-bottom:4px}
+.pdf-doc-header .pdf-meta{font-size:11px;color:#475569}
+.pdf-part-banner{background:#e2e8f0;border-inline-start:4px solid #375470;border-radius:8px;padding:8px 12px;margin:10px 0 8px;break-inside:avoid;page-break-inside:avoid}
+.pdf-part-banner .pb-en{direction:ltr;text-align:left;font-size:13px;font-weight:800;color:#1e293b}
+.pdf-part-banner .pb-ar{direction:rtl;text-align:right;font-size:11.5px;color:#475569;margin-top:2px}
+.pdf-q-card{border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.pdf-q-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:10px;color:#475569}
+.pdf-q-badges{display:flex;gap:5px;align-items:center}
+.pdf-badge{padding:1px 7px;border-radius:10px;font-weight:700;font-size:10px;background:#e2e8f0;color:#1e293b}
+.pdf-q-en{direction:ltr;text-align:left;unicode-bidi:isolate;font-size:13px;font-weight:700;color:#0f172a;line-height:1.45;margin-bottom:3px}
+.pdf-q-ar{direction:rtl;text-align:right;unicode-bidi:isolate;font-size:12px;color:#334155;line-height:1.5;margin-bottom:7px}
+.pdf-opts{display:flex;flex-direction:column;gap:4px}
+.pdf-opt{display:flex;flex-direction:row;direction:ltr;align-items:flex-start;justify-content:space-between;gap:12px;padding:5px 8px;border:1px solid #e2e8f0;border-radius:7px;background:#f8fafc;font-size:11.5px;line-height:1.4}
+.pdf-opt.correct{background:#ecfdf5;border-color:#10b981;color:#065f46;font-weight:700}
+.pdf-opt-en{direction:ltr;text-align:left;unicode-bidi:isolate;flex:1}
+.pdf-opt-ar{direction:rtl;text-align:right;unicode-bidi:isolate;flex:1;color:#475569}
+.pdf-opt.correct .pdf-opt-ar{color:#065f46}
+.pdf-explain{margin-top:6px;padding:6px 9px;background:#fffbeb;border:1px solid #fde68a;border-radius:7px;font-size:11px;color:#78350f;direction:rtl;text-align:right;line-height:1.45}
+.pdf-page-footer{margin-top:10px;padding-top:6px;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;font-size:10px;color:#64748b}
+.pdf-key-title{font-size:15px;font-weight:800;color:#1e293b;margin:12px 0 8px;border-bottom:2px solid #375470;padding-bottom:4px}
+.pdf-key-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:ltr}
+.pdf-key-item{border:1px solid #cbd5e1;border-radius:6px;padding:5px 7px;font-size:11px;background:#f8fafc;text-align:center;font-weight:700;color:#0f172a}
+@media print{@page{size:A4;margin:12mm}body{background:#fff!important;color:#1e293b!important;padding:0!important;display:block!important}.app,.pdf-modal-backdrop,#speech-hint{display:none!important}#print-area{display:block!important;width:100%}.pdf-page-box{width:100%;padding:0}}
+</style>
+</head>
+<body class="light">
+<div class="app">
+<div class="top-header"><h1> استعِن باللَّهِ ولا تعجِزْ  </h1><div class="sub">Health Education</div><div class="creator"><i class="fas fa-user-nurse"></i> Created by <span class="name">MR. YASSIN THARWAT</span></div></div>
+<div class="theme-toggle-wrap"><div class="theme-toggle" id="themeToggle"><button data-theme="dark" onclick="setTheme('dark')"><i class="fas fa-moon"></i> داكن </button><button class="active" data-theme="light" onclick="setTheme('light')"><i class="fas fa-sun"></i> فاتح </button></div></div>
+
+<div id="main-screen">
+<div class="card"><div class="card-title"><i class="fas fa-sliders-h"></i> الإجراءات</div>
+<div class="action-icons">
+<div class="action-icon active" data-target="modeOptions" onclick="toggleOptions('modeOptions')"><span class="icon">🎯</span><span class="label">المذاكرة</span></div>
+<div class="action-icon" data-target="orderOptions" onclick="toggleOptions('orderOptions')"><span class="icon">🔀</span><span class="label">الترتيب</span></div>
+<div class="action-icon" data-target="langOptions" onclick="toggleOptions('langOptions')"><span class="icon">🌐</span><span class="label">اللغة</span></div>
+<div class="action-icon" data-target="timerOptions" onclick="toggleOptions('timerOptions')"><span class="icon">⏱️</span><span class="label">المؤقت</span></div>
+</div>
+<div id="modeOptions" class="sub-options show"><button class="action-btn active" data-mode="practice" onclick="selectMode('practice')">تدريب</button><button class="action-btn" data-mode="test" onclick="selectMode('test')">اختبار</button></div>
+<div id="orderOptions" class="sub-options"><button class="action-btn active" data-order="device" onclick="selectOrder('device')">بالترتيب</button><button class="action-btn" data-order="random" onclick="selectOrder('random')">عشوائي</button></div>
+<div id="langOptions" class="sub-options"><button class="action-btn active" data-translate="yes" onclick="selectTranslate('yes')">ترجمة مصرية</button><button class="action-btn" data-translate="no" onclick="selectTranslate('no')">EN</button></div>
+<div id="timerOptions" class="sub-options"><button class="action-btn active" data-timer="0" onclick="selectTimer(0)">تثبيت</button><button class="action-btn" data-timer="5" onclick="selectTimer(5)">5s</button><button class="action-btn" data-timer="10" onclick="selectTimer(10)">10s</button></div>
+</div>
+
+<div class="card">
+  <div class="card-title">
+    <span><i class="fas fa-layer-group"></i> المحاضرات والأجزاء المختارة</span>
+    <div class="card-title-actions">
+      <button class="select-all-btn" id="expandAllBtn" type="button" onclick="toggleExpandAll()">فتح الكل</button>
+      <button class="pdf-all-btn" type="button" onclick="openPdfModalForSelected()" title="تحميل الأجزاء المختارة PDF"><i class="fas fa-file-pdf"></i> PDF المحدد</button>
+      <button class="select-all-btn" id="selectAllBtn" onclick="toggleAllSections()">إلغاء الكل</button>
+    </div>
+  </div>
+  <div id="section-list" class="section-list"></div>
+  <div id="section-explanation"><div class="explain-header"><h3 id="explain-title"></h3><div class="explain-controls"><button class="lang-btn active" data-lang="ar" onclick="setExplainLang('ar')">🇪🇬 بالمصري</button><button class="lang-btn" data-lang="en" onclick="setExplainLang('en')">🇬🇧 English</button><button class="close-explain" onclick="closeExplanation()"><i class="fas fa-times"></i></button></div></div><div id="explain-text" class="ar"></div></div>
+</div>
+
+<button class="big-btn" onclick="startQuiz()"><i class="fas fa-play"></i> ابدأ المذاكرة</button>
+
+<div class="card" id="progressCard"><div class="card-title"><i class="fas fa-chart-line"></i> تقدمك</div>
+<div class="progress-stats"><div class="progress-ring"><svg viewBox="0 0 70 70"><circle class="bg" cx="35" cy="35" r="28"/><circle class="fg" id="progressCircle" cx="35" cy="35" r="28" stroke-dashoffset="176"/></svg><div class="center-text" id="progressPercent">0<small>%</small></div></div>
+<div class="stats-row" style="flex:1;margin:0;"><div class="stat"><div class="num" id="statAttempted">0</div><div class="lbl">تم حله</div></div><div class="stat"><div class="num" id="statCorrect">0</div><div class="lbl">صح</div></div><div class="stat"><div class="num" id="statWrong">0</div><div class="lbl">غلط</div></div></div></div>
+<div class="weak-link" id="weakLink" onclick="startWeakSectionQuiz()"><i class="fas fa-lightbulb"></i> أضعف نقطة: <span id="weakSectionName">-</span> (<span id="weakSectionRate">0%</span>)</div>
+<div class="action-row-bottom"><button class="big-btn warn" onclick="reviewMistakes()"><i class="fas fa-undo-alt"></i> راجع أخطائي</button><button class="big-btn secondary" onclick="resetProgress()"><i class="fas fa-trash-alt"></i> تصفير</button></div></div>
+</div>
+
+<div id="screen-quiz">
+<div class="quiz-meta">
+  <span id="quiz-position"><i class="fas fa-question-circle"></i> 1 / 10</span>
+  <span id="timer-badge" class="hidden"><i class="fas fa-hourglass-half"></i> 30</span>
+  <span id="quiz-score"><i class="fas fa-check-circle" style="color:var(--success);"></i> 0 <i class="fas fa-times-circle" style="color:var(--danger);margin-right:6px;"></i> 0</span>
+</div>
+<div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+<div id="quiz-part-nav" class="quiz-part-nav hidden">
+  <button type="button" class="part-nav-btn" id="btn-prev-part" onclick="jumpToAdjacentPart(-1)"><i class="fas fa-chevron-right"></i> اللي قبله</button>
+  <select id="quiz-part-select" class="part-select" onchange="jumpToPartByKey(this.value)"></select>
+  <button type="button" class="part-nav-btn" id="btn-next-part" onclick="jumpToAdjacentPart(1)">اللي بعده <i class="fas fa-chevron-left"></i></button>
+</div>
+
+<div id="questions-grid-container">
+  <div class="grid-title">
+    <span><i class="fas fa-th"></i> انتقل مباشرة لأي سؤال:</span>
+    <span style="font-size:0.7rem;color:var(--muted);"><span style="color:var(--success);font-weight:700;">صح</span> | <span style="color:var(--danger);font-weight:700;">غلط</span></span>
+  </div>
+  <div id="q-grid-buttons" class="q-grid-scroll"></div>
+</div>
+
+<div class="card">
+  <div class="q-header">
+    <div class="q-tag" id="q-section-tag"><i class="fas fa-tag"></i> المحاضرة</div>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button class="grid-toggle-btn" id="btn-toggle-trans" onclick="toggleQuizTranslation()"><i class="fas fa-language"></i> ترجمة</button>
+      <button class="grid-toggle-btn" id="btn-toggle-grid" onclick="toggleQuestionsGrid()"><i class="fas fa-th-large"></i> شبكة الأسئلة</button>
+    </div>
+  </div>
+  <div class="q-en" id="q-en"></div>
+  <div class="q-ar" id="q-ar"></div>
+  <div class="options" id="options"></div>
+  <div id="feedback" class="feedback-box hidden"></div>
+  <div class="nav-row">
+    <button class="big-btn secondary" id="btn-quit" onclick="quitQuiz()" style="flex:0 0 60px;"><i class="fas fa-sign-out-alt"></i></button>
+    <button class="big-btn secondary" id="btn-prev" onclick="previousQuestion()" disabled><i class="fas fa-arrow-right"></i></button>
+    <button class="big-btn" id="btn-next" onclick="nextQuestion()" disabled><i class="fas fa-arrow-left"></i> التالي</button>
+  </div>
+</div>
+</div>
+
+<div id="screen-results"><div class="card" style="text-align:center;"><div class="card-title" style="border:none;text-align:center;padding:0;"><i class="fas fa-trophy" style="color:var(--accent);"></i> نتيجتك</div><div class="score-circle" id="score-circle" style="--pct:0;"><div class="pct" id="result-pct">0%</div><div class="lbl">النسبة</div></div><div class="stats-row"><div class="stat"><div class="num" id="res-total">0</div><div class="lbl">إجمالي</div></div><div class="stat"><div class="num" id="res-correct" style="color:var(--success);">0</div><div class="lbl">صح</div></div><div class="stat"><div class="num" id="res-wrong" style="color:var(--danger);">0</div><div class="lbl">غلط</div></div></div><button class="big-btn" onclick="goHome()"><i class="fas fa-home"></i> الرئيسية</button><button class="big-btn warn hidden" id="btn-show-mistakes" onclick="showMistakesList()"><i class="fas fa-list-ul"></i> الأخطاء</button></div><div id="mistakes-list-wrap" class="card hidden"><div class="card-title"><i class="fas fa-exclamation-triangle" style="color:var(--danger);"></i> أخطائك</div><div id="mistakes-list"></div></div></div>
+
+<div id="speech-hint" class="speech-hint"><i class="fas fa-volume-up"></i> جارٍ النطق...</div>
+<footer>Created by <span class="name">MR. YASSIN THARWAT</span></footer>
+</div>
+
+<div class="pdf-modal-backdrop" id="pdfModal" onclick="if(event.target===this)closePdfModal()">
+  <div class="pdf-modal">
+    <div class="pdf-modal-header">
+      <div class="pdf-modal-title"><i class="fas fa-file-pdf"></i> تحميل الأسئلة PDF</div>
+      <button class="pdf-modal-close" type="button" onclick="closePdfModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="pdf-modal-sub" id="pdfModalTargetInfo"></div>
+    <div class="pdf-opt-group">
+      <span class="pdf-opt-label">اختر نمط الملف:</span>
+      <div class="pdf-radio-list">
+        <label class="pdf-radio-item"><input type="radio" name="pdfAnswerMode" value="solved" checked /><span>بنك أسئلة محلول (بالإجابات الصح والشرح)</span></label>
+        <label class="pdf-radio-item"><input type="radio" name="pdfAnswerMode" value="exam_key" /><span>ورقة امتحان + مفتاح إجابة في نهاية الملف</span></label>
+        <label class="pdf-radio-item"><input type="radio" name="pdfAnswerMode" value="exam_only" /><span>ورقة امتحان فقط (بدون إجابات)</span></label>
+      </div>
+    </div>
+    <div class="pdf-opt-group">
+      <label class="pdf-check-row"><input type="checkbox" id="pdfIncludeArabic" checked /><span>تضمين الترجمة المصرية للأسئلة والاختيارات</span></label>
+    </div>
+    <div class="pdf-progress-wrap" id="pdfProgressWrap">
+      <div class="pdf-progress-text" id="pdfProgressText">جارٍ تجهيز ملف PDF...</div>
+      <div class="pdf-progress-track"><div class="pdf-progress-fill" id="pdfProgressFill"></div></div>
+    </div>
+    <div class="pdf-actions">
+      <button class="big-btn danger" id="btnDirectPdf" type="button" onclick="generateDirectPdf()"><i class="fas fa-download"></i> تحميل ملف PDF مباشر</button>
+      <button class="big-btn secondary" id="btnPrintPdf" type="button" onclick="printAsPdf()"><i class="fas fa-print"></i> حفظ / طباعة عبر المتصفح (نصي)</button>
+      <button class="big-btn warn hidden" id="btnCancelPdf" type="button" onclick="cancelPdfGeneration()"><i class="fas fa-stop-circle"></i> إلغاء التحميل</button>
+    </div>
+  </div>
+</div>
+
+<div id="print-area"></div>
+
+<script>
+var L_PFX=["A) ","B) ","C) ","D) "];
+var A_PFX=["أ) ","ب) ","ج) ","د) "];
+function M(en,ar,optsEn,optsAr,c,ex){return{en:en,ar:ar,options:optsEn.map(function(t,i){return{en:L_PFX[i]+t,ar:A_PFX[i]+(optsAr[i]||""),correct:i===c}}),explain_ar:ex,_transDone:true}}
+function T(en,ar,tr,ex){return{en:en,ar:ar,options:[{en:"True",ar:"صح",correct:!!tr},{en:"False",ar:"غلط",correct:!tr}],explain_ar:ex||(tr?"الكلام ده صح.":"الكلام ده غلط."),_transDone:true}}
+
+const ORIGINAL_BANK=[
+  {
+    name:"المحاضرة 1: Introduction to Health Education",
+    nameEn:"المحاضرة الأولى - Lecture 1: Introduction to Health Education",
+    shortName:"المحاضرة 1",
+    parts:[
+      {en:"1. Introduction & Definition",ar:"المقدمة والتعريف",count:14},
+      {en:"2. Importance of Health Education",ar:"أهمية التثقيف الصحي",count:15},
+      {en:"3. Objectives of Health Education",ar:"أهداف التثقيف الصحي",count:16},
+      {en:"4. Stages of Health Education",ar:"مراحل التثقيف الصحي",count:15},
+      {en:"5. Settings for Health Education",ar:"أماكن التثقيف الصحي",count:16},
+      {en:"6. Content of Health Education",ar:"محتوى التثقيف الصحي",count:16},
+      {en:"7. Patient Education Steps & Approaches",ar:"خطوات تعليم المريض ومناهجه",count:16},
+      {en:"8. Characteristics of the Health Educator",ar:"خصائص المثقف الصحي",count:15}
+    ],
+    questions:[
+      M("Health education is best defined as:","إيه أحسن تعريف للتثقيف الصحي؟",["A planned process of teaching and learning that helps people acquire knowledge, develop positive attitudes and adopt healthy behaviors","Simply giving information about diseases","A set of rules enforced on the community","A medical treatment given by doctors only"],["عملية تعليم وتعلم متخطط لها، بتساعد الناس يكتسبوا معلومات ويكوّنوا نظرة إيجابية ويتبعوا سلوكيات صحية","مجرد إننا ندي للناس معلومات عن الأمراض وخلاص","مجموعة قوانين بتتفرض على المجتمع غصب عنهم","علاج طبي الدكاترة بس هما اللي بيدوه"],0,"عملية تعليم وتعلم متخطط لها عشان المعرفة والاتجاهات والسلوكيات الصحية."),
+      M("Health education aims to encourage people to make:","التثقيف الصحي هدفه يشجع الناس ياخدوا:",["Decisions only after getting a prescription","Voluntary decisions that improve their health","No decisions at all","Compulsory decisions imposed by the educator"],["قرارات بس بعد ما ياخدوا روشتة","قرارات بمزاجهم واختيارهم الحر عشان يحسنوا صحتهم","ماياخدوش أي قرارات خالص","قرارات إجبارية بيفرضها المثقف"],1,"القرارات لازم تكون طوعية بمزاج الشخص مش بالغصب."),
+      M("Health education makes people change their:","التثقيف الصحي بيخلي الناس تغير إيه؟",["Ill life habits and behaviors, and motivates them to form healthy habits","Medication doses","Place of residence","Medical diagnosis"],["عاداتها وسلوكياتها الوحشة في الحياة، وبيشجعها تعمل عادات صحية","جرعات الأدوية","مكان سكنها","التشخيص الطبي"],0,"تغيير العادات الوحشة وتكوين عادات صحية."),
+      M("Health education empowers individuals to understand their health status and to:","التثقيف الصحي بيقوّي الناس عشان تفهم حالتها الصحية وعلشان:",["Depend completely on others for health decisions","Make informed health decisions","Ignore factors that affect health","Avoid all medical care"],["تعتمد على غيرها بالكامل في قراراتها الصحية","تاخد قرارات صحية صح وهي فاهمة وواعية","تطنش العوامل اللي بتأثر على صحتها","تتجنب أي رعاية طبية"],1,"بيخلي الشخص فاهم حالته وياخد قرارات واعية."),
+      M("The term 'patient education' refers to education in:","مصطلح 'تعليم المريض' بيقصد بيه التوعية اللي بتحصل فين؟",["Workplaces only","Schools only","Mass media campaigns only","Hospital and clinic settings linked to treatment, medication, home care and rehabilitation"],["في أماكن الشغل بس","في المدارس بس","في حملات الإعلام بس","في المستشفيات والعيادات، ومرتبطة بالعلاج والدواء والرعاية بالبيت والتأهيل"],3,"تعليم المريض جوه المستشفيات والعيادات ومرتبط بالعلاج والرعاية بالبيت."),
+      M("A nurse only hands a patient a leaflet and leaves without checking understanding or encouraging decisions. Why is this NOT true health education?","ممرضة ادّت لمريض ورقة ومشيت من غير ما تتأكد إنه فهم أو تشجعه ياخد قرار. ليه ده مش تثقيف صحي حقيقي؟",["Because leaflets are forbidden","Because patients never read leaflets","Because health education is not simply giving information","Because only doctors can educate"],["عشان الورق والمطويات ممنوعة","عشان المرضى مش بيقروا الورق","عشان التثقيف الصحي مش مجرد رمي معلومات وخلاص","عشان الدكاترة بس هما اللي يثقفوا"],2,"التثقيف الصحي مش مجرد إعطاء ورق ومعلومات وبس."),
+      T("Health education encourages people to make voluntary decisions that improve their health.","التثقيف الصحي بيشجع الناس ياخدوا قرارات بمزاجهم تحسن صحتهم.",1,"صح."),
+      T("Health education is a planned process of teaching and learning.","التثقيف الصحي عملية تعليم وتعلم متخطط لها.",1,"صح."),
+      T("Health education is simply giving information to people.","التثقيف الصحي مجرد إني أقول معلومات للناس وخلاص.",0,"غلط؛ هدفه يشجع قرارات طوعية تحسن الصحة."),
+      T("Health education aims only to increase knowledge, without changing attitudes or practices.","التثقيف الصحي هدفه يزود المعلومات بس من غير ما يغير التفكير أو التصرفات.",0,"غلط؛ بيشمل المعرفة والاتجاهات والممارسات."),
+      T("Health education is an essential component of nursing and public health.","التثقيف الصحي جزء أساسي من التمريض والصحة العامة.",1,"صح."),
+      T("Health education forces people to adopt healthy behaviors.","التثقيف الصحي بيجبر الناس يمشوا على سلوكيات صحية.",0,"غلط؛ القرارات طوعية مش بالإجبار."),
+      T("Patient education refers only to education in schools and universities.","تعليم المريض بيقصد بيه التوعية في المدارس والجامعات بس.",0,"غلط؛ يخص المستشفيات والعيادات."),
+      T("Patient education is linked to following treatment, medication, home care and rehabilitation procedures.","تعليم المريض مرتبط بالالتزام بالعلاج والدواء والرعاية بالبيت والتأهيل.",1,"صح."),
+      M("Teaching school children the importance of hand washing is an example of:","لما نعلم أطفال المدارس أهمية غسيل الإيدين، ده مثال على إيه؟",["Treating infection","Promoting healthy living","Early detection of cancer","Reducing healthcare costs"],["علاج العدوى","تعزيز الحياة الصحية","الاكتشاف المبكر للسرطان","تقليل مصاريف العلاج"],1,"مثال على تعزيز الحياة الصحية وتقليل العدوى."),
+      M("Educating adults about hypertension risk factors may prevent cardiovascular diseases. This is an example of:","توعية الكبار بعوامل خطر الضغط العالي ممكن يمنع أمراض القلب. ده مثال على:",["Improving hospital income","Medical treatment","Early detection by screening","Preventing disease"],["تزويد دخل المستشفى","العلاج الطبي","الاكتشاف المبكر بالفحص","الوقاية من المرض"],3,"مثال على الوقاية من الأمراض."),
+      M("Health education about breast cancer encouraging women to perform breast self-examination is an example of:","التوعية بسرطان الثدي وتشجيع الستات على الفحص الذاتي ده مثال على:",["Encouraging early detection","Reducing healthcare costs","Promoting healthy living","Improving quality of life"],["تشجيع الاكتشاف المبكر","تقليل تكاليف الرعاية","تعزيز الحياة الصحية","تحسين جودة الحياة"],0,"تشجيع الاكتشاف المبكر."),
+      M("Which importance of health education is based on the idea that 'prevention is less expensive than treatment'?","أنهي أهمية للتثقيف الصحي مبنية على فكرة إن 'الوقاية أرخص من العلاج'؟",["Improves quality of life","Encourages early detection","Reduces healthcare costs","Prevents disease"],["بيحسن جودة الحياة","بيشجع الاكتشاف المبكر","بيقلل تكاليف الرعاية الصحية","بيمنع المرض"],2,"بيوفر فلوس المستشفيات والعلاج."),
+      M("People who understand health issues are better able to maintain:","الناس اللي بتفهم في المواضيع الصحية بتقدر تحافظ أحسن على:",["Medical records","Financial wellbeing only","Physical wellbeing only","Physical, mental and social wellbeing"],["ملفاتها الطبية","حالتها المادية بس","صحتها الجسدية بس","صحتها الجسدية والنفسية والاجتماعية مع بعض"],3,"بيحسن جودة الحياة الشاملة."),
+      M("Healthy habits encouraged by health education include:","من العادات الصحية اللي بيشجع عليها التثقيف الصحي:",["Avoiding checkups","Self-medication","Balanced nutrition, exercise, personal hygiene and adequate sleep","Skipping meals and late sleeping"],["تجنب الفحوصات","اخد الدوا من دماغنا","أكل متوازن، رياضة، نظافة شخصية، ونوم كفاية","تطنيش الوجبات والسهر"],2,"التغذية المتوازنة والرياضة والنظافة والنوم الكفاية."),
+      M("Healthy behaviors reduce:","السلوكيات الصحية بتقلل إيه؟",["Health awareness","Hospital admissions and medical expenses","Community participation","Quality of life"],["الوعي الصحي","دخول المستشفيات والمصاريف الطبية","مشاركة المجتمع","جودة الحياة"],1,"بتقلل دخول المستشفيات والمصاريف."),
+      T("Health education discourages regular checkups and screening.","التثقيف الصحي بيبعد الناس عن الفحوصات الدورية.",0,"غلط؛ بيزود الوعي بأهمية الفحوصات الدورية."),
+      T("Prevention is less expensive than treatment.","الوقاية دايماً أرخص من العلاج.",1,"صح."),
+      T("Teaching hand washing to school children can reduce infectious diseases.","تعليم أطفال المدارس غسيل الإيدين بيقلل الأمراض المعدية.",1,"صح."),
+      T("Educating adults about hypertension risk factors is an example of encouraging early detection of cancer.","توعية الكبار بعوامل خطر الضغط العالي مثال على الاكتشاف المبكر للسرطان.",0,"غلط؛ ده مثال على الوقاية من الأمراض."),
+      T("Health education increases hospital admissions and medical expenses.","التثقيف الصحي بيزود دخول المستشفيات والمصاريف الطبية.",0,"غلط؛ بيقللها."),
+      T("Understanding health issues helps people maintain physical, mental and social wellbeing.","فهم المواضيع الصحية بيساعد الناس تحافظ على صحتها الجسدية والنفسية والاجتماعية.",1,"صح."),
+      T("Health education helps people understand risk factors and preventive measures.","التثقيف الصحي بيساعد الناس تفهم عوامل الخطر وطرق الوقاية.",1,"صح."),
+      T("Teaching breast self-examination is an example of reducing healthcare costs by treating cancer.","تعليم الفحص الذاتي للثدي مثال على تقليل التكاليف بعلاج السرطان.",0,"غلط؛ ده مثال على تشجيع الاكتشاف المبكر."),
+      M("Providing accurate information about causes, symptoms, prevention and treatment is the specific objective:","تقديم معلومات صح عن الأسباب والأعراض والوقاية والعلاج، ده الهدف المحدد إيه؟",["Increase knowledge","Develop skills","Encourage community participation","Influence attitudes"],["زيادة المعرفة","تنمية المهارات","تشجيع المشاركة المجتمعية","التأثير على الاتجاهات"],0,"شرح الأسباب والأعراض = زيادة المعرفة."),
+      M("Developing positive attitudes toward healthy behaviors and encouraging acceptance of health recommendations is:","تنمية نظرة إيجابية للسلوك الصحي وتشجيع تقبل النصايح الصحية، ده:",["Promote healthy practices","Develop skills","Influence attitudes","Increase knowledge"],["تعزيز الممارسات الصحية","تنمية المهارات","التأثير على الاتجاهات","زيادة المعرفة"],2,"التقبل والنظرة الإيجابية = التأثير على الاتجاهات."),
+      M("Motivating individuals to adopt healthy lifestyles (exercise, nutrition, hygiene) is:","تشجيع الناس يعيشوا حياة صحية (رياضة، أكل، نظافة)، ده:",["Promote healthy practices","Increase knowledge","Influence attitudes","Develop skills"],["تعزيز الممارسات الصحية","زيادة المعرفة","التأثير على الاتجاهات","تنمية المهارات"],0,"تعزيز الممارسات الصحية."),
+      M("Enabling people to perform activities properly such as breast self-exam, hand washing and insulin administration is:","تخلي الناس تعرف تعمل حاجات بإيدها صح زي الفحص الذاتي وغسيل الإيد وحقن الأنسولين، ده:",["Increase knowledge","Influence attitudes","Encourage community participation","Develop skills"],["زيادة المعرفة","التأثير على الاتجاهات","المشاركة المجتمعية","تنمية المهارات"],3,"أي تطبيق عملي بالإيد = تنمية المهارات."),
+      M("Involving community members in solving health problems and promoting responsibility for community health is:","إشراك أهل المجتمع في حل المشاكل الصحية وإحساسهم بالمسؤولية، ده:",["Influence attitudes","Encourage community participation","Increase knowledge","Develop skills"],["التأثير على الاتجاهات","تشجيع المشاركة المجتمعية","زيادة المعرفة","تنمية المهارات"],1,"إشراك الناس = مشاركة مجتمعية."),
+      M("Which of the following is a GENERAL objective of health education?","مين من دول هدف عام (General objective) للتثقيف الصحي؟",["To encourage appropriate use of health services","To develop skills","To influence attitudes","To increase knowledge"],["تشجيع الاستخدام الصح للخدمات الصحية","تنمية المهارات","التأثير على الاتجاهات","زيادة المعرفة"],0,"الاستخدام المناسب للخدمات الصحية هدف عام."),
+      M("In a diabetes education program, creating a positive attitude toward blood glucose monitoring corresponds to:","في برنامج توعية السكر، إننا نخلي المريض يتقبل قياس السكر في الدم، ده تبع:",["Encourage community participation","Increase knowledge","Influence attitudes","Develop skills"],["المشاركة المجتمعية","زيادة المعرفة","التأثير على الاتجاهات","تنمية المهارات"],2,"التقبل النفسي = الاتجاهات."),
+      M("In a diabetes education program, teaching correct foot care techniques corresponds to:","في برنامج السكر، تعليم الطريقة الصح للعناية بالرجلين ده تبع:",["Increase knowledge","Develop skills","Influence attitudes","Encourage community participation"],["زيادة المعرفة","تنمية المهارات","التأثير على الاتجاهات","المشاركة المجتمعية"],1,"العناية بالرجلين مهارة عملية."),
+      T("Encouraging community participation means teaching individual skills only.","تشجيع المشاركة المجتمعية معناه نعلّم كل فرد مهارة لوحده وبس.",0,"غلط؛ معناه إشراك المجتمع كله في حل المشاكل."),
+      T("One general objective is to encourage behavior that promotes and maintains health.","من الأهداف العامة تشجيع السلوك اللي بيقوي الصحة ويحافظ عليها.",1,"صح."),
+      T("Encouraging adherence to treatment plans is part of the diabetes education program example.","تشجيع الالتزام بخطة العلاج جزء من مثال برنامج السكر.",1,"صح."),
+      T("Teaching insulin administration is an example of increasing knowledge only.","تعليم ضرب الأنسولين مثال على زيادة المعرفة وبس.",0,"غلط؛ ده تنمية مهارات."),
+      T("Teaching insulin administration is an example of developing skills.","تعليم ضرب الأنسولين مثال على تنمية المهارات.",1,"صح."),
+      T("One general objective is to discourage the use of health services.","من الأهداف العامة نبعد الناس عن استخدام الخدمات الصحية.",0,"غلط؛ الهدف تشجيع الاستخدام المناسب."),
+      T("Influencing attitudes includes encouraging acceptance of health recommendations.","التأثير على الاتجاهات بيشمل تشجيع تقبل النصايح الصحية.",1,"صح."),
+      T("Promoting healthy practices means providing information about causes and symptoms of disease.","تعزيز الممارسات الصحية معناه شرح أسباب وأعراض المرض.",0,"غلط؛ ده زيادة المعرفة."),
+      M("Which is the correct order of the stages of health education?","إيه الترتيب الصح لمراحل التثقيف الصحي؟",["Adoption, Trial, Evaluation, Interest, Awareness","Interest, Awareness, Trial, Evaluation, Adoption","Awareness, Evaluation, Interest, Adoption, Trial","Awareness, Interest, Evaluation, Trial, Adoption"],["تبني، تجربة، تقييم، اهتمام، وعي","اهتمام، وعي، تجربة، تقييم، تبني","وعي، تقييم، اهتمام، تبني، تجربة","وعي ← اهتمام ← تقييم ← تجربة ← تبني"],3,"الوعي بعدين الاهتمام بعدين التقييم بعدين التجربة بعدين التبني."),
+      M("In which stage does the educator provide health education while the client listens first?","في أنهي مرحلة المثقف بيشرح والعميل بيسمع في الأول؟",["Trial","Evaluation","Awareness","Interest"],["التجربة","التقييم","الوعي","الاهتمام"],2,"مرحلة الوعي."),
+      M("In which stage are clients motivated and show interest to know the details of the health behavior?","في أنهي مرحلة الشخص بيتحمس وعايز يعرف تفاصيل السلوك الصحي؟",["Awareness","Interest","Trial","Adoption"],["الوعي","الاهتمام","التجربة","التبني"],1,"مرحلة الاهتمام."),
+      M("In which stage does the client analyze the advantages, disadvantages and barriers of the health behavior?","في أنهي مرحلة العميل بيحسب المميزات والعيوب والعوائق بتاعة السلوك الصحي؟",["Trial","Adoption","Awareness","Evaluation"],["التجربة","التبني","الوعي","التقييم"],3,"مرحلة التقييم."),
+      M("When clients feel the health behavior has more advantages, they try to make it a practice. This is the stage of:","لما الشخص يحس إن السلوك مميزاته أكتر، بيبدأ يجربه. دي مرحلة:",["Trial","Adoption","Interest","Evaluation"],["التجربة","التبني","الاهتمام","التقييم"],0,"مرحلة التجربة."),
+      M("After practicing the behavior, the healthy habit is formed. This is the stage of:","بعد ما يتمرن ويجرب، خلاص اتكونت عنده العادة الصحية. دي مرحلة:",["Trial","Evaluation","Adoption","Awareness"],["التجربة","التقييم","التبني","الوعي"],2,"مرحلة التبني."),
+      M("A woman weighs the pros and cons of quitting smoking and thinks about what might prevent her. She is in the stage of:","ست بتوزن مميزات وعيوب تبطيل التدخين وبتفكر إيه اللي ممكن يعطلها. هي في مرحلة:",["Evaluation","Interest","Adoption","Awareness"],["التقييم","الاهتمام","التبني","الوعي"],0,"بتحسب المميزات والعيوب والعوائق = تقييم."),
+      T("In the evaluation stage, clients analyze barriers to practicing the health behavior.","في مرحلة التقييم، الناس بتحلل العقبات اللي بتمنع السلوك الصحي.",1,"صح."),
+      T("In the awareness stage, the client provides the health education and the educator listens.","في مرحلة الوعي، العميل هو اللي بيشرح والمثقف بيسمع.",0,"غلط؛ المثقف بيشرح والعميل بيسمع."),
+      T("In the evaluation stage, clients adopt the behavior without analyzing its advantages and disadvantages.","في مرحلة التقييم، الناس بتتبنى السلوك من غير ما تحسب مميزاته وعيوبه.",0,"غلط؛ لازم يحللوا المميزات والعيوب."),
+      T("Adoption is the last stage of health education.","التبني هي آخر مرحلة في التثقيف الصحي.",1,"صح."),
+      T("Clients show interest in the details of the behavior after they are motivated.","الناس بتهتم بالتفاصيل بعد ما تتحفز.",1,"صح."),
+      T("The interest stage comes before the awareness stage.","مرحلة الاهتمام بتيجي قبل مرحلة الوعي.",0,"غلط؛ الوعي الأول."),
+      T("The trial stage is when the healthy habit is finally formed.","مرحلة التجربة هي اللي بتثبت فيها العادة الصحية نهائياً.",0,"غلط؛ تكوين العادة نهائياً هو مرحلة التبني."),
+      T("Awareness means to know about health-related facts.","الوعي معناه معرفة الحقائق المرتبطة بالصحة.",1,"صح."),
+      M("Teaching diabetic patients about insulin injection techniques in a clinic is an example of the:","تعليم مرضى السكر طريقة ضرب الأنسولين جوه عيادة مثال على:",["Educational setting","Workplace setting","Community setting","Healthcare setting"],["المكان التعليمي","مكان العمل","المجتمع","مكان الرعاية الصحية"],3,"العيادات والمستشفيات تبع الرعاية الصحية."),
+      M("Teaching students about personal hygiene is an example of the:","توعية الطلبة بالنظافة الشخصية مثال على:",["Healthcare setting","Educational setting","Workplace setting","Home setting"],["مكان الرعاية الصحية","المكان التعليمي","مكان العمل","البيت"],1,"المدارس والجامعات أماكن تعليمية."),
+      M("Organizing a campaign about smoking cessation is an example of the:","تنظيم حملة للإقلاع عن التدخين مثال على:",["Healthcare setting","Educational setting","Home setting","Community setting"],["مكان الرعاية الصحية","المكان التعليمي","البيت","الإطار المجتمعي"],3,"الحملات العامة تبع المجتمع."),
+      M("Home visits conducted by community health nurses belong to the:","الزيارات المنزلية لممرضات صحة المجتمع تبع:",["Home setting","Workplace setting","Community setting","Educational setting"],["البيت","مكان العمل","المجتمع","المكان التعليمي"],0,"تبع البيت (Home setting)."),
+      M("Occupational health education regarding workplace safety is an example of the:","التوعية بالسلامة المهنية وأمان الشغل مثال على:",["Home setting","Healthcare setting","Workplace setting","Educational setting"],["البيت","الرعاية الصحية","مكان العمل","المكان التعليمي"],2,"تبع مكان العمل."),
+      M("Mosques, churches and youth clubs are examples of:","الجوامع والكنايس ومراكز الشباب أمثلة على:",["Healthcare settings","Community settings","Educational settings","Workplace settings"],["أماكن رعاية صحية","أماكن مجتمعية","أماكن تعليمية","أماكن عمل"],1,"أماكن مجتمعية."),
+      M("Factories, companies and government institutions are examples of:","المصانع والشركات والمؤسسات الحكومية أمثلة على:",["Healthcare settings","Educational settings","Community settings","Workplace settings"],["أماكن رعاية صحية","أماكن تعليمية","أماكن مجتمعية","أماكن عمل"],3,"أماكن العمل."),
+      M("Maternal and child health centers belong to the:","مراكز رعاية الأمومة والطفولة تبع:",["Healthcare setting","Educational setting","Home setting","Community setting"],["أماكن الرعاية الصحية","المكان التعليمي","البيت","المجتمع"],0,"من أماكن الرعاية الصحية."),
+      T("Hospitals and health centers are healthcare settings for health education.","المستشفيات والمراكز الصحية أماكن رعاية صحية للتثقيف.",1,"صح."),
+      T("Village meeting halls are community settings.","قاعات الاجتماعات ودور المناسبات بالقرى أماكن مجتمعية.",1,"صح."),
+      T("Home visits by community health nurses are a workplace setting.","الزيارات المنزلية بتعتبر مكان عمل.",0,"غلط؛ هي مكان البيت (Home setting)."),
+      T("Occupational safety education is an example of the educational setting.","توعية السلامة المهنية مثال على المكان التعليمي.",0,"غلط؛ تبع مكان العمل."),
+      T("Factories and companies are workplace settings.","المصانع والشركات أماكن عمل.",1,"صح."),
+      T("Schools and universities are community settings.","المدارس والجامعات أماكن مجتمعية.",0,"غلط؛ هي أماكن تعليمية."),
+      T("Training institutes are healthcare settings.","معاهد التدريب أماكن رعاية صحية.",0,"غلط؛ أماكن تعليمية."),
+      T("Teaching a family how to care for an elderly patient at home is an example of the home setting.","تعليم عيلة إزاي ترعى مريض كبير بالسن في البيت مثال على مكان البيت.",1,"صح."),
+      M("Mode of transmission, immunization, infection control and screening programs belong to:","طرق العدوى، التطعيمات، مكافحة العدوى، وبرامج الفحص، دول تبع:",["Mental health","School health","Disease prevention","Environmental health"],["الصحة النفسية","صحة المدرسة","الوقاية من الأمراض","صحة البيئة"],2,"الوقاية من الأمراض."),
+      M("Stress management, coping skills and emotional wellbeing belong to:","التعامل مع التوتر ومهارات التكيف والصحة النفسية تبع:",["Family welfare","Mental health","Disease prevention","Environmental health"],["رعاية الأسرة","الصحة النفسية","الوقاية من الأمراض","صحة البيئة"],1,"الصحة النفسية."),
+      M("Safe water, waste disposal and pollution control belong to:","الميه النضيفة والتخلص من الزبالة ومكافحة التلوث تبع:",["Personal health","Mental health","Prevention of accidents","Environmental health"],["الصحة الشخصية","الصحة النفسية","الوقاية من الحوادث","صحة البيئة"],3,"صحة البيئة."),
+      M("Family planning, childcare services and maternal care belong to:","تنظيم الأسرة ورعاية الأطفال والأمهات تبع:",["Family welfare","Mental health","School health","Environmental health"],["رعاية الأسرة","الصحة النفسية","صحة المدرسة","صحة البيئة"],0,"رعاية الأسرة."),
+      M("Teaching where services are available, when and how to make use of them is:","تعليم الناس الخدمات موجودة فين وامتى وإزاي يستخدموها، ده:",["Prevention of accidents","Personal health","Use of health services","Mental health"],["الوقاية من الحوادث","الصحة الشخصية","استخدام الخدمات الصحية","الصحة النفسية"],2,"استخدام الخدمات الصحية."),
+      M("Health hazards due to physical, biological and mechanical causes are part of:","المخاطر الصحية من أسباب فيزيائية أو بيولوجية أو ميكانيكية تبع:",["Family welfare","Prevention of accidents","Personal health","Mental health"],["رعاية الأسرة","الوقاية من الحوادث","الصحة الشخصية","الصحة النفسية"],1,"الوقاية من الحوادث."),
+      M("Personal hygiene, good food and prevention of communicable diseases are the content of:","النظافة الشخصية والأكل الكويس والوقاية من الأمراض المعدية محتوى:",["Environmental health","Mental health","Family welfare","School health"],["صحة البيئة","الصحة النفسية","رعاية الأسرة","صحة المدرسة"],3,"صحة المدرسة."),
+      M("Nutrition needs at all ages, prevention of deficiency diseases and selection and cooking of food are part of:","احتياجات الأكل لكل الأعمار والوقاية من أمراض النقص واختيار وطبخ الأكل تبع:",["Use of health services","Personal health","Mental health","Environmental health"],["استخدام الخدمات الصحية","الصحة الشخصية","الصحة النفسية","صحة البيئة"],1,"الصحة الشخصية."),
+      T("Exercise, sleep and rest are part of personal health.","الرياضة والنوم والراحة جزء من الصحة الشخصية.",1,"صح."),
+      T("Family planning is part of the prevention of accidents content.","تنظيم الأسرة جزء من الوقاية من الحوادث.",0,"غلط؛ تبع رعاية الأسرة."),
+      T("Immunization is part of disease prevention content.","التطعيمات جزء من الوقاية من الأمراض.",1,"صح."),
+      T("Safe water and waste disposal are part of environmental health.","الميه النضيفة والتخلص من المخلفات جزء من صحة البيئة.",1,"صح."),
+      T("Immunization is part of the mental health content.","التطعيمات جزء من الصحة النفسية.",0,"غلط؛ تبع الوقاية من الأمراض."),
+      T("Prevention of accidents covers homes, hospitals, schools and industries.","الوقاية من الحوادث بتغطي البيوت والمستشفيات والمدارس والمصانع.",1,"صح."),
+      T("Stress management is part of environmental health.","التعامل مع التوتر جزء من صحة البيئة.",0,"غلط؛ تبع الصحة النفسية."),
+      T("Content on use of health services teaches people how to avoid using them.","محتوى استخدام الخدمات الصحية بيعلّم الناس إزاي يتجنبوها.",0,"غلط؛ بيعلمهم فين وامتى وإزاي يستخدموها."),
+      M("What is the FIRST step of patient education?","إيه أول خطوة في تعليم المريض؟",["Assessment","Selecting materials","Teaching the patient","Evaluation"],["التقييم (Assessment)","اختيار المواد","تدريس المريض","التقويم"],0,"التقييم الأول."),
+      M("Defining patient and family needs and observing readiness to learn belong to:","تحديد احتياجات المريض وعيلته وملاحظة استعداده للتعلم تبع:",["Evaluation","Design of the instruction plan","Assessment","Go teach the patient"],["التقويم","تصميم الخطة","التقييم (Assessment)","تدريس المريض"],2,"دي خطوة التقييم."),
+      M("Setting objectives with the patient and selecting materials belong to:","تحديد الأهداف مع المريض واختيار المواد تبع:",["Design of the instruction plan","Go teach the patient","Assessment","Evaluation"],["تصميم خطة التعليم","تدريس المريض","التقييم","التقويم"],0,"تصميم خطة التعليم."),
+      M("Putting the plan in motion and helping patients reach objectives belongs to:","تنفيذ الخطة ومساعدة المريض يوصل للأهداف تبع:",["Evaluation","Select teaching strategies and resources","Design of the instruction plan","Assessment"],["التقويم","اختيار استراتيجيات وموارد التعليم","تصميم الخطة","التقييم"],1,"اختيار استراتيجيات وموارد التعليم."),
+      M("Understanding and adapting to barriers to learning belongs to:","فهم عوائق التعلم والتأقلم معاها تبع:",["Design of the instruction plan","Assessment","Evaluation","Go teach the patient"],["تصميم الخطة","التقييم","التقويم","روح علّم المريض (Go teach the patient)"],3,"خطوة تعليم المريض."),
+      M("According to the lecture, evaluation should be:","حسب المحاضرة، التقييم المفروض يكون:",["Optional","Done only at the end","Continuous through all steps","Done only at the beginning"],["اختياري","في الآخر بس","مستمر طول كل الخطوات","في الأول بس"],2,"مستمر طول كل الخطوات."),
+      M("Which list correctly shows the approaches of health education?","أنهي قائمة فيها طرق/مناهج التثقيف الصحي صح؟",["Individual, group, mass, community organization, hybrid","Individual, family, hospital, school, home","Awareness, interest, trial, adoption, mass","Medical, social, motivational, individual, mass"],["فردي، جماعي، جماهيري، تنظيم مجتمعي، هجين","فردي، أسرة، مستشفى، مدرسة، بيت","وعي، اهتمام، تجربة، تبني، جماهيري","طبي، اجتماعي، تحفيزي، فردي، جماهيري"],0,"دول الـ 5 مناهج."),
+      M("A nurse asks a diabetic patient what he already knows and whether he is ready to learn. This is:","ممرضة بتسأل مريض سكر هو عارف إيه وهل مستعد يتعلم دلوقتي. ده إيه؟",["Design of the instruction plan","Assessment","Evaluation","Go teach the patient"],["تصميم الخطة","التقييم (Assessment)","التقويم","التدريس"],1,"معرفة خلفيته واستعداده = تقييم."),
+      T("Evaluation is continuous through all steps of patient education.","التقييم مستمر في كل خطوات تعليم المريض.",1,"صح."),
+      T("The approaches of health education include only individual and group levels.","مناهج التثقيف الصحي بتشمل الفردي والجماعي بس.",0,"غلط؛ بتشمل كمان الجماهيري وتنظيم المجتمع والهجين."),
+      T("Hybrid education is one of the approaches of health education.","التعليم الهجين (المختلط) من مناهج التثقيف الصحي.",1,"صح."),
+      T("Setting objectives with the patient is done in the assessment step.","تحديد الأهداف بيتعمل في خطوة التقييم.",0,"غلط؛ في خطوة تصميم الخطة."),
+      T("Selecting materials is done before assessing patient needs.","اختيار المواد بيتعمل قبل تقييم احتياجات المريض.",0,"غلط؛ التقييم الأول."),
+      T("Assessment includes observing the patient's readiness to learn.","التقييم بيشمل ملاحظة استعداد المريض للتعلم.",1,"صح."),
+      T("Evaluation is done only at the end of patient education.","التقييم بيتعمل في نهاية تعليم المريض بس.",0,"غلط؛ مستمر طول الخطوات."),
+      T("In the teaching step, the educator adapts to barriers to learning.","في خطوة التدريس، المثقف بيتكيف مع عوائق التعلم.",1,"صح."),
+      M("A good communicator speaks:","المتواصل الجيد بيتكلم إزاي؟",["Quickly to save time","Only to educated people","With complex scientific terms","Clearly and simply, using language appropriate to the audience"],["بسرعة عشان الوقت","للمتعلمين بس","بمصطلحات علمية صعبة","بوضوح وبساطة وبلغة تناسب الجمهور"],3,"الوضوح والبساطة واللغة المناسبة."),
+      M("The health educator should be familiar with:","المثقف الصحي لازم يكون عارف وفاهم كويس:",["Only medical research","Only legal regulations","Traditions and popular customs of the society","Only hospital policies"],["الأبحاث الطبية بس","القوانين بس","عادات وتقاليد المجتمع الشعبية","سياسات المستشفى بس"],2,"فهم عادات وتقاليد المجتمع."),
+      M("A knowledgeable health educator provides:","المثقف اللي عنده علم بيقدّم:",["Accurate and updated information","Information without evidence","Outdated but familiar information","Information from personal opinion only"],["معلومات دقيقة ومتحدثة","معلومات من غير دليل","معلومات قديمة معروفة","معلومات من رأيه بس"],0,"معلومات دقيقة ومتحدثة."),
+      M("A good listener health educator:","المثقف المستمع الجيد بيعمل إيه؟",["Talks without interruption","Encourages questions and understands learners' concerns and needs","Avoids questions","Ignores learners' concerns"],["بيتكلم ومبيسمعش","بيشجع الأسئلة وبيفهم قلق واحتياجات الناس","بيتهرب من الأسئلة","بيطنش قلق الناس"],1,"بيشجع الأسئلة ويفهم الاحتياجات."),
+      M("A culturally sensitive educator respects:","المثقف المراعي للثقافات بيحترم:",["Only the majority's beliefs","Only scientific opinions","Only his own culture","Cultural, religious and social differences"],["معتقدات الأغلبية بس","الآراء العلمية بس","ثقافته هو بس","الاختلافات الثقافية والدينية والاجتماعية"],3,"احترام كل الاختلافات."),
+      M("The health educator should respect others' right to:","المثقف الصحي لازم يحترم حق الناس التانية في إنها:",["Follow only the educator's values","Ignore health goals","Hold diverse values, attitudes and opinions","Avoid health recommendations"],["تمشي ورا قيمه هو بس","تطنش الأهداف الصحية","يكون عندها قيم وآراء متنوعة","تتجنب النصايح"],2,"احترام تنوع القيم والآراء."),
+      M("A health educator uses heavy medical jargon with an illiterate group. Which characteristic is violated?","مثقف بيقول مصطلحات طبية صعبة لناس مش متعلمين. كده خالف أنهي صفة؟",["Culturally sensitive","Good communicator (avoid scientific terms)","Focuses on clear goals","Knowledgeable"],["مراعاة الثقافة","متواصل جيد (تجنب المصطلحات العلمية)","أهداف واضحة","المعرفة"],1,"لازم يتجنب المصطلحات العلمية الصعبة ويتكلم ببساطة."),
+      T("A health educator should be a good listener.","المثقف الصحي لازم يكون مستمع جيد.",1,"صح."),
+      T("A good communicator uses language appropriate to the audience.","المتواصل الجيد بيستخدم لغة تناسب الناس.",1,"صح."),
+      T("A health educator should use complex scientific terms to impress the audience.","المثقف لازم يستخدم مصطلحات معقدة عشان يبهر الناس.",0,"غلط؛ يتجنب المصطلحات الصعبة."),
+      T("A health educator does not need to be familiar with the traditions of the society.","المثقف مش محتاج يعرف عادات المجتمع.",0,"غلط؛ لازم يعرف تقاليد المجتمع."),
+      T("A health educator should be culturally sensitive.","المثقف الصحي لازم يراعي الاختلافات الثقافية.",1,"صح."),
+      T("A health educator should impose his own values and opinions on the audience.","المثقف لازم يفرض قيمه وآراءه على الناس.",0,"غلط؛ يحترم آراءهم وقيمهم."),
+      T("A health educator should be a good example for the message of health education.","المثقف لازم يكون قدوة للرسالة اللي بيقولها.",1,"صح."),
+      T("Knowledgeable educators may provide outdated information if it is familiar.","المثقف الشاطر عادي يدي معلومات قديمة لو الناس عارفاها.",0,"غلط؛ لازم معلومات دقيقة ومتحدثة.")
+    ]
+  },
+  {
+    name:"المحاضرة 2: Principles of Health Education",
+    nameEn:"المحاضرة الثانية - Lecture 2: Principles of Health Education",
+    shortName:"المحاضرة 2",
+    parts:[
+      {en:"1. Principles of Health Education (1–8)",ar:"مبادئ التثقيف الصحي (من 1 إلى 8)",count:17},
+      {en:"2. Principles of Health Education (9–17)",ar:"مبادئ التثقيف الصحي (من 9 إلى 17)",count:18}
+    ],
+    questions:[
+      M("Credibility is the degree to which the message is:","المصداقية معناها إن الرسالة تكون:",["Accepted by the government","Understood by the educator","Repeated by the educator","Perceived as trustworthy by the receiver"],["مقبولة من الحكومة","مفهومة من المثقف","متكررة","الناس اللي بتسمعها شايفاها موثوقة وتتصّدق"],3,"المصداقية يعني المستمع يثق فيها ويصدقها."),
+      M("A credible message must be based on facts and be:","الرسالة الموثوقة لازم تكون مبنية على حقائق وتكون:",["Short only","Different from local culture","Consistent and compatible with scientific knowledge and local culture","Complex and technical"],["قصيرة بس","مخالفة للثقافة","متوافقة مع العلم وثقافة الناس","معقدة وتقنية"],2,"تتوافق مع العلم والثقافة المحلية."),
+      M("Breastfeeding education for menopausal women may not be interesting. Which principle is illustrated?","كلام عن الرضاعة قدام ستات كبار في سن اليأس مش هيشدهم. ده مبدأ إيه؟",["Interest","Credibility","Motivation","Reinforcement"],["الاهتمام","المصداقية","التحفيز","التعزيز"],0,"مبدأ الاهتمام وتناسب الموضوع مع الناس."),
+      M("Group discussion, workshops and role play are methods of:","المناقشة الجماعية وورش العمل ولعب الأدوار طرق تبع:",["Reinforcement","Credibility","Active learning (participation)","Known to unknown"],["التعزيز","المصداقية","التعلم النشط والمشاركة","من المعلوم للمجهول"],2,"التعلم النشط والمشاركة."),
+      M("Proceeding from concrete to abstract and simple to complicated is the principle of:","إننا نبدأ من الملموس للمجرد ومن البسيط للمعقد، ده مبدأ:",["Known to unknown","Motivation","Need based","Reinforcement"],["من المعلوم للمجهول","التحفيز","القائم على الحاجة","التعزيز"],0,"من المعلوم إلى المجهول."),
+      M("Repetition of the message at intervals and feedback are the principle of:","تكرار الرسالة على فترات والتغذية الراجعة ده مبدأ:",["Credibility","Reinforcement","Communication","Participation"],["المصداقية","التعزيز (Reinforcement)","التواصل","المشاركة"],1,"التعزيز بالتكرار."),
+      M("Awakening the desire for success or the ability to strive toward a goal is:","إنك تصحي الرغبة في النجاح أو السعي لهدف، ده:",["Interest","Reinforcement","Participation","Motivation"],["الاهتمام","التعزيز","المشاركة","التحفيز"],3,"التحفيز."),
+      M("Adjusting talk and action to suit the group and knowing the local language for illiterates is:","تظبيط كلامك وتصرفاتك على قد الناس ومعرفة لهجة الأميين، ده:",["Communication","Credibility","Motivation","Need based"],["التواصل","المصداقية","التحفيز","القائم على الحاجة"],0,"التواصل."),
+      M("All health-related education should be:","أي تثقيف صحي لازم يكون مبني على:",["Cost based","Medical based","Need based","Doctor based"],["التكلفة","الطب بس","احتياجات الناس (Need based)","رغبة الدكتور"],2,"قائم على الحاجة."),
+      T("Participation gives clients the chance to go through identification, planning, implementation and evaluation.","المشاركة بتدي الناس فرصة تشارك في تحديد المشكلة والتخطيط والتنفيذ والتقييم.",1,"صح."),
+      T("Known to unknown means moving from abstract to concrete and from complicated to simple.","من المعلوم للمجهول معناه من المجرد للملموس ومن المعقد للبسيط.",0,"غلط؛ العكس: من الملموس والبسيط للمجرد والمعقد."),
+      T("Health teaching should be unrelated to the interests of the people.","الشرح الصحي مش لازم يرتبط باهتمامات الناس.",0,"غلط؛ لازم يرتبط باهتماماتهم."),
+      T("Repetition of the message at intervals is necessary for understanding.","تكرار الرسالة على فترات ضروري للفهم.",1,"صح."),
+      T("Motivation means forcing the audience to do difficult tasks.","التحفيز معناه نجبر الناس تعمل حاجات صعبة.",0,"غلط؛ تحفيز وتشجيع بالكلام والأفعال."),
+      T("A community health education program should be purposeful, specific and relevant to problems.","برنامج التثقيف لازم يكون هادف ومحدد ومرتبط بالمشاكل.",1,"صح."),
+      T("Reinforcement means delivering the message only once.","التعزيز معناه نقول الرسالة مرة واحدة وبس.",0,"غلط؛ التكرار على فترات ضروري."),
+      T("A credible message is based on facts.","الرسالة الموثوقة بتكون مبنية على حقائق.",1,"صح."),
+      M("The purpose of health education is to change:","الغرض من التثقيف الصحي هو تغيير:",["Hospitals","Behavior","Laws","Diseases"],["المستشفيات","السلوك","القوانين","الأمراض"],1,"تغيير السلوك."),
+      M("Explaining the correct steps of hand washing to improve a wrong behavior illustrates:","شرح خطوات غسيل الإيد الصح عشان نصلح عادة غلط بيوضح مبدأ:",["Feedback","Leadership","Credibility","Change behavior"],["التغذية الراجعة","القيادة","المصداقية","تغيير السلوك"],3,"تغيير السلوك."),
+      M("The health educator must have recent scientific knowledge. This is the principle of:","المثقف لازم يكون عنده علم حديث. ده مبدأ:",["Good human relations","Feedback","Scientific based knowledge","Comprehension"],["العلاقات الإنسانية","التغذية الراجعة","المعرفة العلمية","الفهم"],2,"المعرفة القائمة على العلم."),
+      M("Which principle states that people must accept the educator as a real friend?","أنهي مبدأ بيقول إن الناس لازم تتقبل المثقف كصديق حقيقي؟",["Feedback","Comprehension","Leadership","Good human relations"],["التغذية الراجعة","الفهم","القيادة","العلاقات الإنسانية الجيدة"],3,"العلاقات الإنسانية الجيدة."),
+      M("Teaching within the mental capacity of the people is the principle of:","الشرح على قد مستوى استيعاب وعقلية الناس ده مبدأ:",["Comprehension","Leadership","Reinforcement","Feedback"],["الفهم (Comprehension)","القيادة","التعزيز","التغذية الراجعة"],0,"الفهم."),
+      M("'If I hear, I forget; if I see, I remember; if I do, I know' illustrates:","مثل 'لو سمعت هنسى، لو شفت هفتكر، لو عملت بإيدي هعرف' بيوضح:",["Feedback","Learning by doing","Credibility","Leadership"],["التغذية الراجعة","التعلم بالممارسة (Learning by doing)","المصداقية","القيادة"],1,"التعلم بالممارسة."),
+      M("Replacing eggs and toothpaste for burns with better methods like Mebo illustrates:","تبديل البيض ومعجون السنان للحروق بميبو بيوضح مبدأ:",["Comprehension","Learning by doing","Compare and upgrade knowledge","Leadership"],["الفهم","التعلم بالممارسة","مقارنة وتحديث المعرفة","القيادة"],2,"مقارنة وتحديث المعرفة."),
+      M("Health education relies on feedback from receivers. Feedback is a key concept of:","التثقيف بيعتمد على التغذية الراجعة. ده مفهوم أساسي في:",["Law","Systems","Medicine","Economics"],["القانون","النظم (Systems)","الطب","الاقتصاد"],1,"مفهوم أساسي في النظم."),
+      M("Health workers should involve community leaders:","العاملين في الصحة يشركوا قيادات المجتمع امتى؟",["Before starting any program","After the program ends","Only if problems occur","Never"],["قبل ما يبدأوا أي برنامج","بعد ما البرنامج يخلص","لو حصلت مشاكل بس","أبداً"],0,"قبل بدء أي برنامج."),
+      M("A health educator explaining the hazards of smoking should not smoke himself. This is:","مثقف بيشرح أضرار السجاير مينفعش يشرب سجاير. ده مبدأ:",["Reinforcement","Feedback","Leadership","Setting an example"],["التعزيز","التغذية الراجعة","القيادة","القدوة (Setting an example)"],3,"إنك تكون قدوة."),
+      T("Health education must be based on scientific and current knowledge.","التثقيف الصحي لازم يعتمد على علم حديث.",1,"صح."),
+      T("Community leaders should be involved only after the program has ended.","القيادات تشارك بعد ما البرنامج يخلص بس.",0,"غلط؛ قبل ما البرنامج يبدأ."),
+      T("Teaching should be within the mental capacity of the people.","الشرح لازم يكون على قد استيعاب الناس.",1,"صح."),
+      T("Comparing old health ideas with new ones is discouraged.","مقارنة الأفكار القديمة بالجديدة مش مستحبة.",0,"غلط؛ بتساعدهم يحدثوا أفكارهم."),
+      T("Health education does not need feedback from the receivers.","التثقيف مش محتاج تغذية راجعة من الناس.",0,"غلط؛ بيعتمد عليها."),
+      T("A health educator who teaches about the hazards of smoking should not smoke himself.","المثقف اللي بيحذر من التدخين مينفعش يدخن.",1,"صح."),
+      T("According to learning by doing, hearing alone is enough for people to know.","حسب التعلم بالممارسة، السمع لوحده كفاية عشان الناس تعرف.",0,"غلط؛ لازم يعملوا بإيديهم."),
+      T("Good human relations lead to good communication.","العلاقات الإنسانية الكويسة بتؤدي لتواصل كويس.",1,"صح.")
+    ]
+  },
+  {
+    name:"المحاضرة 3: Health Education Models",
+    nameEn:"المحاضرة الثالثة - Lecture 3: Health Education Models",
+    shortName:"المحاضرة 3",
+    parts:[
+      {en:"1. Health Education Models & Behavioral Change",ar:"نماذج التثقيف الصحي ونموذج التغيير السلوكي",count:16},
+      {en:"2. Self-Empowerment & Collective Action Models",ar:"نموذجا التمكين الذاتي والعمل الجماعي",count:16},
+      {en:"3. Medical, Motivational, Social & Health Belief Models",ar:"النماذج الطبي والتحفيزي والاجتماعي والمعتقد الصحي",count:18},
+      {en:"4. Ottawa Charter Strategies",ar:"استراتيجيات ميثاق أوتاوا",count:14}
+    ],
+    questions:[
+      M("Models are defined as:","تعريف النماذج (Models) إيه؟",["Government policies","A variety of theories to better understand a problem in a certain setting or context","Medical treatment plans","Fixed laws that never change"],["سياسات حكومة","تجميعة نظريات لفهم مشكلة في ظرف ومكان معين","خطط علاج","قوانين ثابتة"],1,"مجموعة نظريات لفهم مشكلة في سياق معين."),
+      M("Compared with theory, models are:","مقارنة بالنظرية، النماذج بتكون:",["Always more specific","Not related to theory","Not always as specified","Always identical"],["محددة أكتر دايماً","ملهاش علاقة بالنظرية","مش دايماً محددة بنفس درجة النظرية","زيها بالظبط"],2,"مش دايماً محددة زي النظرية."),
+      M("Health education models focus on helping people to achieve:","نماذج التثقيف الصحي بتركز تساعد الناس توصل لإيه؟",["Higher levels of well-being","Lower medical costs only","Disease diagnosis","Hospital admission"],["مستوى أعلى من الصحة والرفاهية","توفير التكلفة بس","تشخيص المرض","دخول المستشفى"],0,"مستوى أعلى من الرفاهية."),
+      M("Which model is based on the idea that providing information will change beliefs, attitudes and behaviors?","أنهي نموذج بيفترض إن إعطاء المعلومات لوحده هيغير المعتقدات والسلوك؟",["Medical model","Social model","Collective action model","Behavioral change model"],["النموذج الطبي","النموذج الاجتماعي","نموذج العمل الجماعي","نموذج تغيير السلوك"],3,"نموذج تغيير السلوك."),
+      M("Why has the behavioral change model been ineffective in many cases?","ليه نموذج تغيير السلوك منجحش في حالات كتير؟",["It depends on drugs","It ignores social, economic, cultural and political factors in the environment","It focuses on communities only","It is too expensive"],["بيعتمد على أدوية","بيتجاهل الظروف الاجتماعية والاقتصادية والثقافية والسياسية حوالين الشخص","بيركز على المجتمع بس","غالي جداً"],1,"بيتجاهل البيئة الاجتماعية والاقتصادية."),
+      M("Which characteristic belongs to the behavioral change model?","أنهي صفة تبع نموذج تغيير السلوك؟",["Considers determinants of health","Based on authentic needs of all","Democratic 'by all for all'","Suggests that experts know best"],["بيراعي محددات الصحة","مبني على احتياجات حقيقية","ديمقراطي من الكل وللكل","بيفترض إن الخبراء هما أدرى بالصح"],3,"الخبراء أعلم."),
+      M("The behavioral change model educates:","نموذج تغيير السلوك بيثقّف إزاي؟",["'With' the community only","'Against' disease only","'About' health","'For' empowerment"],["مع المجتمع بس","ضد المرض بس","عن الصحة ('About' health)","عشان التمكين"],2,"يثقف 'عن' الصحة."),
+      M("The behavioral change model often reflects 'healthism' and may have a:","نموذج تغيير السلوك ممكن يكون كلامه فيه:",["Moralistic tone","Collective tone","Medical tone","Democratic tone"],["نبرة وعظية (كأنه بيدي مواعظ ويلوم)","نبرة جماعية","نبرة طبية","نبرة ديمقراطية"],0,"نبرة وعظية."),
+      T("The behavioral change model fully considers the determinants of health.","نموذج تغيير السلوك بيراعي محددات الصحة بالكامل.",0,"غلط؛ بيتجاهل محددات الصحة."),
+      T("The behavioral change model may have a moralistic tone.","نموذج تغيير السلوك ممكن يكون ليه نبرة وعظية.",1,"صح."),
+      T("The behavioral change model suggests that experts know best.","نموذج تغيير السلوك بيفترض إن الخبراء أدرى.",1,"صح."),
+      T("Models are always as specific as theories.","النماذج دايماً محددة زي النظريات.",0,"غلط؛ مش دايماً محددة كده."),
+      T("The behavioral change model assumes that giving people information changes their beliefs and behavior.","نموذج تغيير السلوك بيفترض إن المعلومة بتغير المعتقد والسلوك.",1,"صح."),
+      T("The behavioral change model is effective in all cases because it addresses the social environment.","نموذج تغيير السلوك ناجح دايماً لأنه بيعالج البيئة الاجتماعية.",0,"غلط؛ فعاليته محدودة لتجاهله البيئة الاجتماعية."),
+      T("The behavioral change model focuses on lifestyle behaviors that impact health.","نموذج تغيير السلوك بيركز على سلوكيات أسلوب الحياة.",1,"صح."),
+      T("Health education models discourage professionals from providing positive resources to patients.","نماذج التثقيف بتمنع المختصين يوفروا موارد إيجابية للمرضى.",0,"غلط؛ بتشجعهم."),
+      M("The self-empowerment model is also known as the:","نموذج التمكين الذاتي معروف برضو باسم:",["Social model","Medical model","Motivational model","Self-actualization model"],["الاجتماعي","الطبي","التحفيزي","نموذج تحقيق الذات (Self-actualization)"],3,"تحقيق الذات."),
+      M("The self-empowerment model seeks to develop the individual's ability to:","نموذج التمكين الذاتي عايز ينمي قدرة الشخص إنه:",["Change government policy","Control their own health status as far as possible within their environment","Depend on experts","Follow medical orders only"],["يغير سياسة الحكومة","يتحكم في صحته بنفسه على قد ما يقدر جوه بيئته","يعتمد على الخبراء","يمشي على أوامر الدكتور بس"],1,"التحكم في صحته قدر الإمكان."),
+      M("Which is a characteristic of the self-empowerment model?","أنهي صفة تبع نموذج التمكين الذاتي؟",["Enhances self-esteem and self-confidence","Emphasizes that experts know best","Ignores the individual","Focuses only on society"],["بيعزز تقدير الذات والثقة بالنفس","بيقول الخبراء أعلم","بيتجاهل الفرد","بيركز على المجتمع بس"],0,"بيعزز احترام الذات والثقة بالنفس."),
+      M("Which model is a socio-ecological approach considering the interrelationship between the individual and the environment?","أنهي نموذج نهج اجتماعي-بيئي بيدرس العلاقة بين الفرد والبيئة؟",["Self-empowerment model","Behavioral change model","Collective action model","Medical model"],["التمكين الذاتي","تغيير السلوك","نموذج العمل الجماعي","الطبي"],2,"العمل الجماعي."),
+      M("The collective action model is based on the view that health is determined by:","نموذج العمل الجماعي شايف إن الصحة بتتحدد بـ:",["Factors that operate outside the control of individuals","Genetics only","Medical care only","Individual choices only"],["عوامل خارج سيطرة الفرد لوحده","الجينات بس","العلاج بس","اختيارات الفرد بس"],0,"عوامل خارج سيطرة الفرد."),
+      M("'By all for all' democratic participation is a characteristic of:","المشاركة الديمقراطية 'من الكل وللكل' صفة لأنهي نموذج؟",["Behavioral change model","Collective action model","Self-empowerment model","Medical model"],["تغيير السلوك","العمل الجماعي","التمكين الذاتي","الطبي"],1,"العمل الجماعي."),
+      M("Which model focuses on the individual?","أنهي نموذج بيركز على الفرد؟",["Medical model","Social model","Collective action model","Self-empowerment model"],["الطبي","الاجتماعي","العمل الجماعي","التمكين الذاتي"],3,"التمكين الذاتي."),
+      M("Which model uses critical thinking and critical action in relation to the individual, others and society?","أنهي نموذج بيستخدم التفكير والتحرك النقدي تجاه الفرد والناس والمجتمع؟",["Behavioral change model","Medical model","Collective action model","Self-empowerment model"],["تغيير السلوك","الطبي","العمل الجماعي","التمكين الذاتي"],2,"العمل الجماعي."),
+      T("The collective action model is based on authentic needs.","نموذج العمل الجماعي مبني على الاحتياجات الحقيقية.",1,"صح."),
+      T("The self-empowerment model does not enhance self-esteem.","نموذج التمكين الذاتي مبيعززشي احترام الذات.",0,"غلط؛ بيعززه."),
+      T("The self-empowerment model is also known as the self-actualization model.","نموذج التمكين الذاتي معروف بنموذج تحقيق الذات.",1,"صح."),
+      T("The self-empowerment model encourages people to reflect and change their views.","التمكين الذاتي بيشجع الناس تراجع نفسها وتغير وجهة نظرها.",1,"صح."),
+      T("The collective action model focuses on the individual only.","العمل الجماعي بيركز على الفرد بس.",0,"غلط؛ الفرد والبيئة والمجتمع."),
+      T("The collective action model believes health is determined only by factors within individual control.","العمل الجماعي شايف الصحة بتتحدد بس بعوامل تحت سيطرة الفرد.",0,"غلط؛ عوامل خارج سيطرته."),
+      T("The collective action model takes determinants of health into consideration.","العمل الجماعي بياخد محددات الصحة في الاعتبار.",1,"صح."),
+      T("The self-empowerment model emphasizes democratic participation 'by all for all'.","التمكين الذاتي بيركز على المشاركة 'من الكل وللكل'.",0,"غلط؛ دي تبع العمل الجماعي."),
+      M("Which model is a traditional approach focusing on diagnosis and treatment of diseases?","أنهي نموذج تقليدي مركز على تشخيص وعلاج الأمراض؟",["Medical model","Motivational model","Social model","Collective action model"],["النموذج الطبي","التحفيزي","الاجتماعي","العمل الجماعي"],0,"النموذج الطبي."),
+      M("A limitation of the medical model is that it views health as:","من عيوب النموذج الطبي إنه شايف الصحة على إنها:",["A social right","The absence of disease","A community responsibility","A personal belief"],["حق اجتماعي","مجرد غياب المرض","مسؤولية مجتمعية","معتقد شخصي"],1,"غياب المرض بس."),
+      M("The medical model does NOT fully consider:","النموذج الطبي مش مهتم كفاية بـ:",["Diagnosis","Medication","Preventive measures, health promotion and lifestyle changes","Surgery"],["التشخيص","الدوا","الوقاية وتعزيز الصحة وتغيير أسلوب الحياة","الجراحة"],2,"مبيوليش اهتمام كافي للوقاية وأسلوب الحياة."),
+      M("Which model focuses on understanding and enhancing individuals' motivation to engage in health-promoting behaviors?","أنهي نموذج بيركز على فهم وتقوية دافعية الفرد للسلوكيات الصحية؟",["Medical model","Collective action model","Social model","Motivational model"],["الطبي","العمل الجماعي","الاجتماعي","النموذج التحفيزي"],3,"النموذج التحفيزي."),
+      M("Self-efficacy, processes of change, continuous process, and relapse and recycle are characteristics of the:","الكفاءة الذاتية ومراحل التغيير والاستمرارية والانتكاس والرجوع تاني، دي خصائص:",["Motivational model","Self-empowerment model","Medical model","Social model"],["النموذج التحفيزي","التمكين الذاتي","الطبي","الاجتماعي"],0,"خصائص النموذج التحفيزي."),
+      M("Which model emphasizes the influence of social, economic and environmental factors on health?","أنهي نموذج بيأكد على تأثير العوامل الاجتماعية والاقتصادية والبيئية؟",["Medical model","Behavioral change model","Motivational model","Social model"],["الطبي","تغيير السلوك","التحفيزي","النموذج الاجتماعي"],3,"النموذج الاجتماعي."),
+      M("Many groups (government, health, private sectors) working together towards a common goal is which principle of the social model?","جهات كتير (حكومة وصحة وقطاع خاص) شغالة سوا لهدف واحد، ده أنهي مبدأ من النموذج الاجتماعي؟",["Empowerment and participation","Interdisciplinary collaboration","Health promotion and prevention","Advocacy and policy change"],["التمكين والمشاركة","التعاون بين التخصصات والجهات","تعزيز الصحة والوقاية","المناصرة وتغيير السياسات"],1,"التعاون بين التخصصات."),
+      M("Educating the public and helping individuals get benefits or services to which they are entitled is:","توعية الجمهور ومساعدة الناس تاخد حقوقها وخدماتها، ده:",["Health promotion and prevention","Interdisciplinary collaboration","Advocacy and policy change","Empowerment and participation"],["تعزيز الصحة والوقاية","التعاون بين التخصصات","المناصرة وتغيير السياسات","التمكين والمشاركة"],2,"المناصرة وتغيير السياسات."),
+      M("Giving people the knowledge and skills to participate in decisions that affect their health is:","ندي الناس معلومات ومهارات يشاركوا في القرارات اللي بتأثر على صحتهم، ده:",["Health promotion and prevention","Advocacy and policy change","Interdisciplinary collaboration","Empowerment and participation"],["تعزيز الصحة والوقاية","المناصرة وتغيير السياسات","التعاون بين التخصصات","التمكين والمشاركة"],3,"التمكين والمشاركة."),
+      M("The health belief model is a psychological model that explains health behaviors based on:","نموذج المعتقد الصحي نموذج نفسي بيفسر السلوك الصحي بناءً على:",["Social policies","Beliefs and perceptions","Medical diagnosis","Government laws"],["السياسات","المعتقدات والتصورات الشخصية","التشخيص","قوانين الحكومة"],1,"المعتقدات والتصورات."),
+      T("The health belief model was developed in the 1950s.","نموذج المعتقد الصحي اتعمل في الخمسينات.",1,"صح."),
+      T("The medical model emphasizes social determinants of health.","النموذج الطبي بيركز على المحددات الاجتماعية.",0,"غلط؛ بيركز على التشخيص والعلاج الطبي."),
+      T("Interdisciplinary collaboration is a principle of the social model.","التعاون بين التخصصات مبدأ من مبادئ النموذج الاجتماعي.",1,"صح."),
+      T("The health belief model is a sociological model that ignores individual beliefs.","نموذج المعتقد الصحي نموذج اجتماعي بيتجاهل معتقدات الفرد.",0,"غلط؛ نموذج نفسي مبني على المعتقدات."),
+      T("The medical model focuses on diagnosis and treatment of diseases.","النموذج الطبي بيركز على تشخيص وعلاج الأمراض.",1,"صح."),
+      T("The motivational model recognizes that motivation plays a crucial role in adopting and maintaining healthy behaviors.","النموذج التحفيزي بيعترف إن الدافعية ليها دور أساسي في التبني والاستمرار.",1,"صح."),
+      T("The medical model gives full consideration to health promotion and lifestyle changes.","النموذج الطبي بيهتم كفاية بتعزيز الصحة وأسلوب الحياة.",0,"غلط؛ مبيوليش اهتمام كافي."),
+      T("The social model holds that health is determined only by individual choices.","النموذج الاجتماعي شايف الصحة بتتحدد باختيارات الفرد بس.",0,"غلط؛ بتتأثر بالعوامل الاجتماعية والاقتصادية والبيئية."),
+      M("Increasing individuals' ability to make health-promoting choices in their social and physical environments is:","تزويد قدرة الناس تاخد اختيارات صحية في بيئتها الاجتماعية والمادية، ده:",["Creation of supportive environments","Development of personal skills","Building of healthy public policies","Strengthening of community action"],["خلق بيئات داعمة","تطوير المهارات الشخصية","بناء سياسات عامة صحية","تقوية العمل المجتمعي"],0,"خلق بيئات داعمة."),
+      M("Enabling people to enhance their health knowledge through information and skills is:","تمكين الناس تطور معرفتها الصحية بالمعلومات والمهارات، ده:",["Creation of supportive environments","Reorientation of health services","Development of personal skills","Building of healthy public policies"],["خلق بيئات داعمة","إعادة توجيه الخدمات الصحية","تطوير المهارات الشخصية","بناء سياسات عامة صحية"],2,"تطوير المهارات الشخصية."),
+      M("Empowering communities to identify and implement actions to address health concerns is:","تقوية المجتمعات تحدد مشاكلها الصحية وتنفذ حلولها، ده:",["Creation of supportive environments","Strengthening of community action","Reorientation of health services","Development of personal skills"],["خلق بيئات داعمة","تقوية العمل المجتمعي","إعادة توجيه الخدمات الصحية","تطوير المهارات الشخصية"],1,"تقوية العمل المجتمعي."),
+      M("Decisions made by government and organizations to improve health are:","القرارات اللي بتاخدها الحكومة والمؤسسات لتحسين الصحة، ده:",["Building of healthy public policies","Strengthening of community action","Reorientation of health services","Development of personal skills"],["بناء سياسات عامة صحية","تقوية العمل المجتمعي","إعادة توجيه الخدمات","تطوير المهارات"],0,"بناء سياسات عامة صحية."),
+      M("Moving away from traditional approaches to healthcare delivery is:","البعد عن الأساليب التقليدية في تقديم الرعاية الصحية، ده:",["Strengthening of community action","Creation of supportive environments","Reorientation of health services","Building of healthy public policies"],["تقوية العمل المجتمعي","خلق بيئات داعمة","إعادة توجيه الخدمات الصحية","بناء سياسات عامة صحية"],2,"إعادة توجيه الخدمات الصحية."),
+      M("An educated mother provides healthy foods for her children and passes on her knowledge. Which strategy?","أم متعلمة بتعمل أكل صحي لعيالها وبتعلمهم اللي تعرفه. أنهي استراتيجية؟",["Creation of supportive environments","Building of healthy public policies","Reorientation of health services","Development of personal skills"],["خلق بيئات داعمة","بناء سياسات عامة","إعادة توجيه الخدمات","تطوير المهارات الشخصية"],3,"تطوير المهارات الشخصية."),
+      T("Healthy public policies are decisions made only by individuals.","السياسات العامة الصحية قرارات بياخدها الأفراد بس.",0,"غلط؛ بتاخدها الحكومة والمؤسسات."),
+      T("Strengthening of community action involves empowering communities.","تقوية العمل المجتمعي بيشمل تمكين المجتمعات.",1,"صح."),
+      T("The Ottawa Charter focuses on the treatment of disease only.","ميثاق أوتاوا بيركز على علاج المرض بس.",0,"غلط؛ بيتعلق بتعزيز الصحة."),
+      T("Educating a mother about a balanced diet is an example of developing personal skills.","توعية أم بالأكل المتوازن مثال على تطوير المهارات الشخصية.",1,"صح."),
+      T("Building healthy public policies involves decisions made by government and organizations.","بناء سياسات عامة صحية بيشمل قرارات الحكومة والمؤسسات.",1,"صح."),
+      T("Reorientation of health services means keeping traditional approaches to healthcare delivery.","إعادة توجيه الخدمات معناه نفضل على الأساليب التقليدية.",0,"غلط؛ التحول بعيداً عنها."),
+      T("Creation of supportive environments increases individuals' ability to make health-promoting choices.","خلق بيئات داعمة بيزود قدرة الأفراد على الاختيارات الصحية.",1,"صح."),
+      T("Development of personal skills is about creating supportive environments.","تطوير المهارات الشخصية هو نفسه خلق البيئات الداعمة.",0,"غلط؛ ده وصف خلق البيئات الداعمة.")
+    ]
+  },
+  {
+    name:"المحاضرة 4: Health Education Settings",
+    nameEn:"المحاضرة الرابعة - Lecture 4: Health Education Settings",
+    shortName:"المحاضرة 4",
+    parts:[
+      {en:"1. Introduction, Definition & Criteria of a Setting",ar:"المقدمة والتعريف ومعايير مكان التثقيف",count:12},
+      {en:"2. College & University Campus",ar:"الحرم الجامعي",count:11},
+      {en:"3. Work Sites",ar:"أماكن العمل",count:12},
+      {en:"4. School Setting",ar:"المدرسة",count:12},
+      {en:"5. Home Setting",ar:"المنزل",count:12},
+      {en:"6. The Prison Setting",ar:"السجون",count:21},
+      {en:"7. Health Care Facilities",ar:"المنشآت الصحية",count:12}
+    ],
+    questions:[
+      M("The main purpose of health education is to offer people and communities:","الغرض الرئيسي من التثقيف الصحي تقديم إيه للناس والمجتمعات؟",["Only hospital beds","Legal penalties","Information, resources and solutions needed to make healthier lifestyle decisions","Only medications"],["سراير مستشفيات بس","عقوبات قانونية","المعلومات والموارد والحلول عشان ياخدوا قرارات صحية أحسن","أدوية بس"],2,"المعلومات والموارد والحلول."),
+      M("A health education setting is defined as:","تعريف مكان التثقيف الصحي إيه؟",["Any place in which the process of health education takes place","Only a classroom","Only a hospital ward","A pharmacy"],["أي مكان بتتم فيه عملية التثقيف الصحي","فصل بس","عنبر مستشفى بس","صيدلية"],0,"أي مكان بتتم فيه عملية التثقيف."),
+      M("Which is a criterion for a good health education setting?","إيه شرط من شروط المكان الكويس للتثقيف؟",["Crowded and noisy","Good light and good ventilation","Poor lighting","Hot and humid"],["زحمة ودوشة","إضاءة كويسة وتهوية كويسة","إضاءة ضعيفة","حر ورطوبة"],1,"إضاءة وتهوية كويسة."),
+      M("A good setting should be:","المكان الكويس لازم يكون:",["Dark","Next to a busy road","Without facilities","Away from noise"],["ضلمة","جنب طريق زحمة","من غير إمكانيات","بعيد عن الدوشة والضوضاء"],3,"بعيد عن الضوضاء."),
+      M("Facilities that should be available in the setting include:","التجهيزات اللي المفروض تكون متوفرة في المكان:",["Only chairs","Nothing","Data show, microphone and poster","Only a chalkboard"],["كراسي بس","ولا حاجة","داتا شو، ميكروفون، وملصقات","سبورة بس"],2,"جهاز عرض وميكروفون وملصقات."),
+      M("Before conducting an educational session in a place, the educator should:","قبل ما يبدأ جلسة توعية في مكان، المثقف لازم الأول:",["Ignore authorities","Pay fees only","Cancel","Obtain approval"],["يطنش المسؤولين","يدفع رسوم بس","يلغي","ياخد موافقة رسمية"],3,"الحصول على موافقة."),
+      M("Which is NOT one of the six listed health education settings?","مين مش من ضمن الست أماكن المذكورة في المحاضرة؟",["Health care facilities","Shopping malls","Prisons","College/university campus"],["المنشآت الصحية","المولات التجارية","السجون","الحرم الجامعي"],1,"المولات مش من الستة."),
+      M("A nurse plans a session in a hall with no ventilation and loud construction next door. Which criteria are violated?","ممرضة هتعمل ندوة في قاعة مفيهاش تهوية وجنبها دوشة بناء. إيه الشروط اللي باظت؟",["Good ventilation and away from noise","Temperature only","Presence of a poster only","Obtaining approval"],["التهوية والبعد عن الضوضاء","الحرارة بس","البوستر بس","الموافقة"],0,"التهوية والبعد عن الضوضاء."),
+      T("A good setting should be close to noise to attract attention.","المكان الكويس لازم يكون جنب الدوشة عشان يلفت الانتباه.",0,"غلط؛ بعيد عن الضوضاء."),
+      T("Obtaining approval is not required for a health education setting.","مش لازم ناخد موافقة للمكان.",0,"غلط؛ الموافقة من المعايير."),
+      T("A health education setting is any place in which health education takes place.","مكان التثقيف أي مكان بيحصل فيه تثقيف صحي.",1,"صح."),
+      T("Good temperature and ventilation are criteria of a suitable setting.","الحرارة والتهوية الكويسة من شروط المكان المناسب.",1,"صح."),
+      M("A goal of health education on a campus is to:","من أهداف التثقيف في الجامعة:",["Reduce attendance","Help students make decisions about their health","Replace lectures","Increase fees"],["تقليل الحضور","مساعدة الطلبة ياخدوا قرارات عن صحتهم","إلغاء المحاضرات","زيادة المصاريف"],1,"مساعدتهم في القرارات الصحية."),
+      M("Another goal is to:","وهدف تاني في الجامعة:",["Avoid prevention","Ignore lifestyle","Fight misconceptions","Spread rumors"],["تجنب الوقاية","تجاهل أسلوب الحياة","محاربة المفاهيم الغلط","نشر الإشاعات"],2,"محاربة المفاهيم الغلط."),
+      M("Campus health education also aims at supporting:","التثقيف بالجامعة بيهدف لدعم:",["Academic success","Sport only","Tuition","Dormitory rules"],["النجاح الدراسي","الرياضة بس","المصاريف","قواعد السكن"],0,"دعم النجاح الأكاديمي."),
+      M("Which is a component of a campus health education program?","مين جزء من برنامج الجامعة؟",["Tax advice","Building construction","Legal prosecution","Substance abuse prevention"],["نصايح ضرايب","بناء","ملاحقة قانونية","الوقاية من الإدمان والمخدرات"],3,"الوقاية من تعاطي المواد."),
+      M("Campus programs include:","برامج الجامعة بتشمل:",["Only sports","Only exams","First aid and safety","Only nutrition"],["رياضة بس","امتحانات بس","الإسعافات الأولية والسلامة","تغذية بس"],2,"الإسعافات الأولية والسلامة."),
+      M("Campus programs cover environmental, emotional and:","برامج الجامعة بتغطي الصحة البيئية والعاطفية و:",["Legal","Sexual health","Industrial","Dental only"],["القانونية","الصحة الجنسية","الصناعية","الأسنان بس"],1,"الصحة الجنسية."),
+      M("A university runs sessions about healthy meals for students. This is which program component?","جامعة عاملة ندوات عن الأكل الصحي للطلبة. ده تبع إيه؟",["First aid","Substance abuse","Disease prevention only","Healthy nutrition"],["الإسعافات الأولية","المخدرات","الوقاية بس","التغذية الصحية"],3,"التغذية الصحية."),
+      T("Human growth and development is a component of campus programs.","النمو والتطور البشري جزء من برامج الجامعة.",1,"صح."),
+      T("Promoting a healthy lifestyle is a goal of campus health education.","تشجيع أسلوب الحياة الصحي هدف في الجامعة.",1,"صح."),
+      T("Campus programs exclude substance abuse prevention.","برامج الجامعة بتستثني الوقاية من الإدمان.",0,"غلط؛ من المكونات."),
+      T("Campus health education aims to increase misconceptions.","التثقيف بالجامعة بيزود المفاهيم الغلط.",0,"غلط؛ لمحاربتها."),
+      M("One goal of worksite health education is:","من أهداف التثقيف في أماكن الشغل:",["Providing employees with information and resources to improve overall well-being","Reducing productivity","Increasing absenteeism","Eliminating breaks"],["توفير معلومات وموارد للموظفين تحسن صحتهم العامة","تقليل الإنتاجية","زيادة الغياب","إلغاء الراحات"],0,"تحسين الصحة العامة للعاملين."),
+      M("Healthy employees are more likely to be:","الموظفين الأصحاء بيكونوا:",["Injured","Absent","Dissatisfied","Productive"],["مصابين","غايبين","مش راضيين","منتجين أكتر"],3,"أكتر إنتاجية."),
+      M("Worksite programs aim at increasing job satisfaction and:","برامج الشغل بتهدف لزيادة الرضا الوظيفي و:",["Increasing accidents","Reducing safety","Reducing absenteeism","Increasing hazards"],["زيادة الحوادث","تقليل الأمان","تقليل الغياب","زيادة المخاطر"],2,"تقليل الغياب."),
+      M("Another goal is the prevention of:","وهدف تاني الوقاية من:",["Occupational hazards and injuries","Promotion","Training","Retirement"],["مخاطر وإصابات الشغل","الترقية","التدريب","المعاش"],0,"المخاطر المهنية والإصابات."),
+      M("The health educator's role at a worksite includes:","دور المثقف في الشغل بيشمل:",["Hiring staff","Identifying and assessing risks to health and safety in the workplace","Setting salaries","Auditing finances"],["تعيين موظفين","تحديد وتقييم المخاطر على صحة وسلامة الشغل","تحديد المرتبات","مراجعة الحسابات"],1,"تحديد وتقييم المخاطر."),
+      M("Another role of the educator is to:","ودوره كمان:",["Ignore risks","Avoid monitoring","Increase risks","Decide on ways to eliminate or minimize risks"],["تجاهل المخاطر","عدم المراقبة","تزويد المخاطر","تحديد طرق لإزالة أو تقليل المخاطر"],3,"تقليل المخاطر."),
+      M("Which topic belongs to worksite programs?","أنهي موضوع تبع برامج الشغل؟",["School dental care","Blood pressure and cholesterol reduction","Home injections","Prison security"],["أسنان المدرسة","تقليل ضغط الدم والكوليسترول","حقن البيت","أمن السجن"],1,"خفض الضغط والكوليسترول."),
+      M("A factory nurse organizes sessions on stress reduction and physical fitness for workers. This is a:","ممرضة مصنع عاملة جلسات تقليل التوتر ولياقة للعمال. ده:",["Home care service","School program","Worksite health education program","Prison program"],["رعاية منزلية","برنامج مدرسي","برنامج تثقيف صحي بمكان العمل","برنامج سجن"],2,"برنامج مكان العمل."),
+      T("The educator at a worksite does not monitor health and safety of workers.","المثقف في الشغل مبيراقبش صحة وسلامة العمال.",0,"غلط؛ من دوره المراقبة والتدريب."),
+      T("Smoking and drugs, nutrition and weight control are worksite program topics.","التدخين والمخدرات والتغذية والتحكم بالوزن من مواضيع برامج الشغل.",1,"صح."),
+      T("Worksite programs aim to increase occupational injuries.","برامج الشغل هدفها تزود الإصابات.",0,"غلط؛ للوقاية منها."),
+      T("Worksite health education aims to reduce absenteeism and increase job satisfaction.","التثقيف بالشغل بيقلل الغياب ويزود الرضا الوظيفي.",1,"صح."),
+      M("An objective of school health education is:","من أهداف التثقيف في المدرسة:",["Early detection and care of students with health problems","Closing the school","Reducing activity","Avoiding screening"],["الاكتشاف المبكر ورعاية الطلبة اللي عندهم مشاكل صحية","قفل المدرسة","تقليل النشاط","تجنب الفحص"],0,"الاكتشاف المبكر."),
+      M("Another objective is to ensure:","وهدف تاني نضمن:",["Crowding","A healthy environment for children at school","A noisy environment","No supervision"],["الزحمة","بيئة صحية للأطفال في المدرسة","دوشة","مفيش إشراف"],1,"بيئة صحية."),
+      M("School health education promotes development of:","التثقيف بالمدرسة بيشجع تنمية:",["Fear","Absence","Smoking habits","Healthy attitudes and healthy behaviors"],["الخوف","الغياب","التدخين","اتجاهات وسلوكيات صحية"],3,"اتجاهات وسلوكيات صحية."),
+      M("School health education aims to increase:","التثقيف بالمدرسة بيهدف يزود:",["Absence","Failure","Success rates","Cost"],["الغياب","الرسوب","معدلات النجاح","التكلفة"],2,"معدلات النجاح."),
+      M("Which is a component of the school health program?","مين من مكونات برنامج صحة المدرسة؟",["Dental health","Prison security","Occupational hazards","Home care"],["صحة الأسنان","أمن السجن","مخاطر المهن","الرعاية بالبيت"],0,"صحة الأسنان."),
+      M("School programs include nutritional service and:","برامج المدرسة تشمل التغذية و:",["Home visits","Legal aid","First aid care","Mining safety"],["زيارات بيت","مساعدة قانونية","الإسعافات الأولية","أمان المناجم"],2,"الإسعافات الأولية."),
+      M("Which is NOT listed as a school health program component?","مين مش من مكونات برنامج المدرسة؟",["Blood pressure reduction","Communicable disease prevention","Mental health","Visual health"],["تقليل ضغط الدم","الوقاية من الأمراض المعدية","الصحة النفسية","صحة النظر"],0,"خفض الضغط تبع برامج الشغل."),
+      M("A school nurse screens students' eyesight and refers poor vision. This is:","ممرضة مدرسة بتفحص نظر الطلبة وتحوّل الضعيف. ده:",["Dental health","Nutritional service","First aid","Visual health component"],["صحة الأسنان","التغذية","الإسعافات الأولية","صحة الإبصار"],3,"صحة الإبصار."),
+      T("A healthy school environment is not part of school health objectives.","البيئة المدرسية الصحية مش من أهداف المدرسة.",0,"غلط؛ من الأهداف."),
+      T("Early detection of students with health problems is a school objective.","الاكتشاف المبكر لمشاكل الطلبة هدف مدرسي.",1,"صح."),
+      T("Dental, visual and mental health are components of the school health program.","الأسنان والنظر والصحة النفسية من مكونات برنامج المدرسة.",1,"صح."),
+      T("School health programs exclude prevention of communicable disease.","برامج المدرسة تستثني الوقاية من الأمراض المعدية.",0,"غلط؛ من المكونات."),
+      M("Home health care is for all EXCEPT:","الرعاية المنزلية لكل دول ما عدا:",["Recovering from illness","Healthy young athletes with no needs","Chronically ill","Terminally ill"],["اللي بيتعافى من مرض","الشباب الرياضيين الأصحاء اللي مش محتاجين رعاية","مرضى الأمراض المزمنة","الحالات المتأخرة"],1,"مش للأصحاء."),
+      M("Home health care is for the elderly and:","الرعاية المنزلية لكبار السن و:",["Disabled","Students","Visitors","Healthy"],["ذوي الإعاقة","الطلبة","الزوار","الأصحاء"],0,"المعاقين."),
+      M("One purpose of home health care is that:","من أغراض الرعاية المنزلية إن:",["Hospitals are cheaper","Disabled people are more comfortable at home","People hate home","It is slower"],["المستشفى أرخص","المعاقين بيكونوا مرتاحين أكتر في البيت","الناس بتكره البيت","إنها أبطأ"],1,"الراحة في البيت."),
+      M("Longer lives result in:","زيادة متوسط العمر نتج عنه:",["Fewer elderly","Fewer illnesses","Increased chronic illnesses and need for care","No need for care"],["كبار سن أقل","أمراض أقل","زيادة الأمراض المزمنة والحاجة للرعاية","مفيش حاجة للرعاية"],2,"زيادة الأمراض المزمنة."),
+      M("Short-term care is:","الرعاية قصيرة المدى في البيت بتكون:",["Impossible at home","More expensive at home","Same cost","Less expensive in the home"],["مستحيلة","أغلى في البيت","نفس السعر","أرخص في البيت"],3,"أقل تكلفة."),
+      M("The educator's role at home includes helping the community to:","دور المثقف بالبيت مساعدة الناس إنهم:",["Pay taxes","Avoid help","Identify their needs","Stop care"],["يدفعوا ضرايب","يبعدوا عن المساعدة","يحددوا احتياجاتهم","يوقفوا الرعاية"],2,"تحديد احتياجاتهم."),
+      M("Which is an example of a skilled home health service?","مثال على خدمة منزلية متخصصة:",["Law enforcement","Factory inspection","Lecture halls","Wound care for pressure sores or surgical wounds"],["تطبيق القانون","تفتيش مصانع","قاعات محاضرات","الغيار والعناية بقرح الفراش والجروح الجراحية"],3,"العناية بالجروح."),
+      M("Which is also a skilled home service?","وإيه كمان خدمة منزلية متخصصة؟",["Patient and caregiver education","Prison security","Sports training","Court hearings"],["تثقيف المريض واللي بيرعاه","أمن السجن","تدريب رياضي","جلسات محكمة"],0,"تثقيف المريض ومقدم الرعاية."),
+      T("Home health care is only for healthy individuals.","الرعاية المنزلية للأصحاء بس.",0,"غلط؛ للمرضى وكبار السن والمعاقين."),
+      T("Injections and intravenous therapy are examples of skilled home health services.","الحقن والمحاليل أمثلة على خدمات منزلية متخصصة.",1,"صح."),
+      T("Most people prefer receiving care at home.","أغلب الناس بتفضل الرعاية في البيت.",1,"صح."),
+      T("Short-term care is more expensive at home than in hospital.","الرعاية قصيرة المدى في البيت أغلى من المستشفى.",0,"غلط؛ أقل تكلفة بالبيت."),
+      M("Why is prison health important?","ليه صحة السجون مهمة؟",["Prisoners have no rights","Prisoners have the same right to health and wellbeing as other people","Prisons have low disease risk","Prisoners are healthier"],["ملهمش حقوق","المساجين ليهم نفس الحق في الصحة زي أي حد","خطر المرض قليل","المساجين صحتهم أحسن"],1,"ليهم نفس الحق في الصحة."),
+      M("Prisoners generally carry a higher burden of:","المساجين عندهم عبء ومعدل أعلى من:",["Only allergies","Only fractures","Communicable and non-communicable disease","No diseases"],["الحساسية بس","الكسور بس","الأمراض المعدية وغير المعدية","مفيش أمراض"],2,"عبء أعلى من الأمراض."),
+      M("Prisons are:","السجون أماكن:",["Low-risk","Sterile","Disease-free","High-risk places for disease"],["خطر قليل","معقمة","خالية من الأمراض","عالية الخطورة لانتشار الأمراض"],3,"عالية الخطورة."),
+      M("Prisoners generally come from:","المساجين غالباً جايين من:",["Wealthy","Socially disadvantaged segments of the community","Students","Healthcare workers"],["أغنياء","فئات محرومة اجتماعياً","طلبة","أطباء وتمريض"],1,"فئات محرومة اجتماعياً."),
+      M("The educator in prison gives advice about high-risk lifestyle such as:","المثقف بالسجن بينصح عن العادات الخطرة زي:",["Illegal drugs, alcohol and smoking","Hobbies","Exercise only","Sleep only"],["المخدرات والكحول والتدخين","الهوايات","الرياضة بس","النوم بس"],0,"المخدرات والكحول والتدخين."),
+      M("The educator provides training in psychological skills such as:","بيدي تدريب على مهارات نفسية زي:",["Typing","Self-esteem and anger management","Cooking","Driving"],["كتابة","تقدير الذات وإدارة الغضب","طبخ","سواقة"],1,"تقدير الذات وإدارة الغضب."),
+      M("Needs common to ALL prisoners include:","الاحتياجات المشتركة لكل السجناء تشمل:",["Advice on avoiding STD and HIV","TB immunization only","Epilepsy advice","Menopause advice"],["نصايح تجنب الأمراض المنقولة جنسياً والإيدز","تطعيم درن بس","نصايح صرع","سن اليأس"],0,"تجنب الأمراض المنقولة جنسياً."),
+      M("Needs common to MOST prisoners include:","الاحتياجات لأغلب السجناء تشمل:",["Influenza vaccine","Menopause","Psychological skills training such as anger management and thinking skills","Diabetes advice"],["لقاح إنفلونزا","سن اليأس","تدريب مهارات نفسية زي إدارة الغضب والتفكير","نصايح سكر"],2,"مهارات نفسية."),
+      M("Practical skills training for most prisoners includes:","التدريب على المهارات العملية لأغلبهم بيشمل:",["Pharmacy","Nursing","Surgery","Job search skills and parenting education"],["صيدلة","تمريض","جراحة","مهارات البحث عن شغل وتربية العيال"],3,"البحث عن عمل وتربية الأبناء."),
+      M("Needs common to SOME prisoners include:","الاحتياجات لبعض السجناء بس تشمل:",["Avoiding STD","Balanced diet","Advice on diabetes, epilepsy and menopause","Smoking harm"],["تجنب أمراض جنسية","أكل متوازن","نصايح السكر والصرع وانقطاع الطمث","أضرار التدخين"],2,"السكر والصرع وانقطاع الطمث."),
+      M("Immunization against TB and influenza is a need of:","التطعيم ضد الدرن والإنفلونزا احتياج لـ:",["All prisoners","Some prisoners","No prisoners","Staff only"],["كل السجناء","بعض السجناء","ولا سجين","الموظفين بس"],1,"بعض السجناء."),
+      M("Which is a challenge to implementing prison programs?","تحدي من تحديات برامج السجون:",["Security concerns due to strict protocol","No stigma","Positive attitude of inmates","Unlimited resources"],["المخاوف الأمنية والبروتوكول الصارم","مفيش وصمة","تجاوب إيجابي","موارد مفتوحة"],0,"الأمن والبروتوكول الصارم."),
+      M("Other challenges include:","ومن التحديات التانية:",["Free time only","Supportive environment","Excess funds","Limited resources and stigma and cultural barriers"],["وقت فراغ","بيئة داعمة","فلوس كتير","محدودية الموارد والوصمة والحواجز الثقافية"],3,"قلة الموارد والوصمة."),
+      T("Advice on avoiding STD and HIV is a need common to all prisoners.","نصيحة تجنب الأمراض الجنسية والإيدز لكل السجناء.",1,"صح."),
+      T("Anger management is part of psychological skills training in prisons.","إدارة الغضب جزء من المهارات النفسية بالسجون.",1,"صح."),
+      T("Prisoners carry a lower burden of disease than the general population.","المساجين عندهم أمراض أقل من الناس بره.",0,"غلط؛ أعلى."),
+      T("Prisoners have the same right to health as other people.","المساجين ليهم نفس الحق في الصحة.",1,"صح."),
+      T("Inmates always show positive attitudes toward health programs.","المساجين دايماً بيتجاوبوا بإيجابية.",0,"غلط؛ ساعات فيه رفض وتحديات."),
+      T("Immunization against TB and influenza is needed by all prisoners equally.","تطعيم الدرن والإنفلونزا يحتاجه كل السجناء بالتساوي.",0,"غلط؛ لبعض السجناء."),
+      T("Security concerns and limited resources are challenges of prison programs.","الأمن ومحدودية الموارد من تحديات برامج السجون.",1,"صح."),
+      T("Advice on diabetes and epilepsy is a need common to all prisoners.","نصيحة السكر والصرع لكل السجناء.",0,"غلط؛ لبعضهم."),
+      M("Health education in facilities empowers individuals to:","التثقيف بالمنشآت الصحية بيقوّي الناس عشان:",["Depend on staff","Make informed decisions about their health through knowledge and skills","Avoid care","Stop treatment"],["يعتمدوا على الطاقم","ياخدوا قرارات صحية واعية بالمعرفة والمهارة","يبعدوا عن الرعاية","يوقفوا العلاج"],1,"اتخاذ قرارات واعية."),
+      M("Educating patients ensures:","تعليم المرضى بيضمن:",["Less compliance","More infections","Longer stays","Continuity of care and reduced complications"],["التزام أقل","عدوى أكتر","قعدة أطول","استمرارية الرعاية وتقليل المضاعفات"],3,"استمرارية الرعاية."),
+      M("Health education improves:","التثقيف بيحسّن:",["Complications","Noncompliance","Adherence to medication and treatments","Hospital costs"],["المضاعفات","عدم الالتزام","الالتزام بالأدوية والعلاج","التكاليف"],2,"الالتزام بالعلاج."),
+      M("Disease prevention education includes information about:","الوقاية من الأمراض بالمنشآت تشمل:",["Vaccination and regular screening","Surgery only","Hobbies","Prison security"],["التطعيم والفحص الدوري","جراحة بس","هوايات","أمن السجن"],0,"التطعيم والفحص الدوري."),
+      M("Managing chronic conditions means helping people understand:","التعامل مع الأمراض المزمنة معناه نفهم الناس:",["Only diet","Legal rules","Their condition, medication and treatment plan","Only cost"],["الدايت بس","قوانين","حالتهم ودواهم وخطة علاجهم","التكلفة بس"],2,"حالتهم وعلاجهم."),
+      M("Which is a health education program in healthcare facilities?","برنامج من برامج المنشآت الصحية:",["Diabetes management program","Prison security","Factory safety","Home injection only"],["برنامج السكر","أمن سجن","أمان مصنع","حقن بيت بس"],0,"برنامج السكر."),
+      M("Which is also a program?","وإيه كمان من البرامج؟",["Weight lifting competition","Law enforcement","Tax education","Smoking cessation"],["مسابقة أوزان","قانون","ضرايب","الإقلاع عن التدخين"],3,"الإقلاع عن التدخين."),
+      M("Another facility program is:","وبرنامج تاني بالمنشآت:",["Parole","Mental health and stress management","Mining safety","School dental"],["إفراج","الصحة النفسية وإدارة التوتر","أمان مناجم","أسنان مدرسة"],1,"الصحة النفسية."),
+      T("Health education in facilities improves adherence to medication and treatments.","التثقيف بالمنشآت يحسن الالتزام بالدواء والعلاج.",1,"صح."),
+      T("Health education in facilities increases complications related to illness.","التثقيف بالمنشآت يزود المضاعفات.",0,"غلط؛ بيقللها."),
+      T("Smoking cessation programs are excluded from healthcare facilities.","برامج الإقلاع عن التدخين مش موجودة بالمنشآت.",0,"غلط؛ من البرامج."),
+      T("Maternal and child health is a health education program in facilities.","صحة الأم والطفل برنامج بالمنشآت الصحية.",1,"صح.")
+    ]
+  }
+];
+
+const QUESTION_BANK=[],LECTURES=[];
+(function(){
+  ORIGINAL_BANK.forEach(function(lec,lecIdx){
+    const lecEntry={lectureIdx:lecIdx,name:lec.name,nameEn:lec.nameEn,shortName:lec.shortName,originalName:lec.name,totalQuestions:lec.questions.length,partIndices:[]};
+    let offset=0;
+    lec.parts.forEach(function(part){
+      const slice=lec.questions.slice(offset,offset+part.count);offset+=part.count;
+      const partIdx=QUESTION_BANK.length;
+      QUESTION_BANK.push({name:lec.shortName+" • "+part.en,nameEn:part.en,partAr:part.ar,lectureIdx:lecIdx,lectureName:lec.name,lectureNameEn:lec.nameEn,lectureShortName:lec.shortName,originalName:lec.name,questions:slice.map(function(q,idx){return Object.assign({},q,{num:idx+1})})});
+      lecEntry.partIndices.push(partIdx);
+    });
+    LECTURES.push(lecEntry);
+  });
+})();
+
+const LS_KEY='health_education_qbank_v2';
+let state={mode:'practice',order:'device',showTranslation:true,timerSeconds:0,quizQuestions:[],currentIndex:0,correctCount:0,wrongCount:0,answered:false,selectedOptionIdx:null,sessionMistakes:[],timerInterval:null,timeLeft:0,questionStates:[]};
+let maleEnglishVoice=null,currentExplainLang='ar',currentExplainName='';
+let pdfTargetSections=[],pdfGenerating=false,pdfCancelRequested=false;
+
+function safeGetLS(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function safeSetLS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function safeRemoveLS(k){try{localStorage.removeItem(k)}catch(e){}}
+function setTheme(t){document.body.classList.toggle('light',t==='light');document.querySelectorAll('.theme-toggle button').forEach(b=>{b.classList.toggle('active',b.dataset.theme===t)});safeSetLS('informatics_theme',t)}
+function loadProgress(){try{const r=safeGetLS(LS_KEY);if(!r)return{attempted:{},mistakes:{}};return JSON.parse(r)}catch(e){return{attempted:{},mistakes:{}}}}
+function saveProgress(p){safeSetLS(LS_KEY,JSON.stringify(p))}
+function qid(s,n){return s+'___'+n}
+function isTFQuestion(q){if(q.options&&q.options.length===2){const o0=(q.options[0].en||'').trim().toLowerCase(),o1=(q.options[1].en||'').trim().toLowerCase();return(o0==='true'||o0.startsWith('true'))&&(o1==='false'||o1.startsWith('false'))}return false}
+
+function showExplanation(name){
+  currentExplainName=name;
+  const box=document.getElementById('section-explanation'),title=document.getElementById('explain-title'),textDiv=document.getElementById('explain-text');
+  const data={
+    "المحاضرة 1: Introduction to Health Education":{text_ar:"المحاضرة الأولى (123 سؤال في 8 أجزاء):\n1. المقدمة والتعريف (14): التثقيف الصحي تعليم متخطط ليه بيشجع القرارات الطوعية.\n2. الأهمية (15): حياة صحية، وقاية، اكتشاف مبكر، توفير تكاليف، جودة حياة.\n3. الأهداف (16): المعرفة، الاتجاهات، الممارسات، المهارات، المشاركة المجتمعية.\n4. المراحل (15): الوعي ← الاهتمام ← التقييم ← التجربة ← التبني.\n5. الأماكن (16): رعاية صحية، تعليم، شغل، بيت، مجتمع.\n6. المحتوى (16): وقاية، نفسية، بيئة، أسرة، مدرسة، حوادث، صحة شخصية، استخدام خدمات.\n7. خطوات تعليم المريض والمناهج (16): التقييم أولاً ثم الخطة والاستراتيجيات والتدريس والتقييم المستمر.\n8. خصائص المثقف (15): يتكلم ببساطة، علم حديث، مستمع جيد، مراعي للثقافة، قدوة.",text_en:"Covers Lecture 1 (123 Qs across 8 parts): Definition, Importance, Objectives, 5 Stages, Settings, Content, Patient Education Steps & Approaches, Educator Characteristics."},
+    "المحاضرة 2: Principles of Health Education":{text_ar:"المحاضرة التانية (35 سؤال في جزأين):\n1. المبادئ (1–8) (17 سؤال): المصداقية، الاهتمام، المشاركة، من المعلوم للمجهول، التعزيز بالتكرار، التحفيز، التواصل، القائم على الحاجة.\n2. المبادئ (9–17) (18 سؤال): تغيير السلوك، المعرفة العلمية، العلاقات الإنسانية، الفهم، التعلم بالممارسة، مقارنة وتحديث المعرفة، التغذية الراجعة، إشراك القادة قبل البدء، والقدوة.",text_en:"Covers Lecture 2 (35 Qs across 2 parts): All 17 Principles of Health Education."},
+    "المحاضرة 3: Health Education Models":{text_ar:"المحاضرة التالتة (64 سؤال في 4 أجزاء):\n1. النماذج وتغيير السلوك (16): نبرة وعظية، الخبراء أعلم، تجاهل العوامل الاجتماعية.\n2. التمكين الذاتي والعمل الجماعي (16): التمكين الذاتي للفرد، والعمل الجماعي ديمقراطي 'من الكل وللكل'.\n3. الطبي والتحفيزي والاجتماعي والمعتقد الصحي (18).\n4. استراتيجيات ميثاق أوتاوا (14): بيئات داعمة، مهارات شخصية، عمل مجتمعي، سياسات عامة، إعادة توجيه الخدمات.",text_en:"Covers Lecture 3 (64 Qs across 4 parts): Behavioral Change, Self-Empowerment, Collective Action, Medical, Motivational, Social, Health Belief Models & Ottawa Charter."},
+    "المحاضرة 4: Health Education Settings":{text_ar:"المحاضرة الرابعة (92 سؤال في 7 أجزاء):\n1. المعايير (12) | 2. الجامعة (11) | 3. الشغل (12) | 4. المدرسة (12) | 5. البيت (12) | 6. السجون (21) | 7. المنشآت الصحية (12).",text_en:"Covers Lecture 4 (92 Qs across 7 parts): Setting Criteria, Campus, Work Sites, School, Home, Prisons & Health Care Facilities."}
+  };
+  const d=data[name];title.textContent=name;
+  textDiv.innerHTML=(d?(currentExplainLang==='ar'?d.text_ar:d.text_en):(currentExplainLang==='ar'?'مفيش شرح':'No explanation.')).replace(/\n/g,'<br>');
+  updateExplainTextClass();box.classList.add('show');
+}
+function updateExplainTextClass(){const t=document.getElementById('explain-text');t.classList.remove('ar','en');t.classList.add(currentExplainLang);}
+function closeExplanation(){document.getElementById('section-explanation').classList.remove('show');}
+function setExplainLang(l){currentExplainLang=l;document.querySelectorAll('.explain-controls .lang-btn').forEach(b=>{b.classList.toggle('active',b.dataset.lang===l)});if(currentExplainName)showExplanation(currentExplainName);}
+
+function updateHomeStats(){
+  const p=loadProgress(),keys=Object.keys(p.attempted||{});let c=0,w=0;
+  keys.forEach(k=>{if(p.attempted[k]==='correct')c++;else w++});
+  const total=keys.length,pct=total?Math.round((c/total)*100):0;
+  document.getElementById('statAttempted').textContent=total;document.getElementById('statCorrect').textContent=c;document.getElementById('statWrong').textContent=w;
+  document.getElementById('progressPercent').innerHTML=pct+'<small>%</small>';
+  document.getElementById('progressCircle').style.strokeDashoffset=176-(pct/100)*176;
+  updateWeakSectionSuggestion(p);
+}
+
+function updateWeakSectionSuggestion(p){
+  const att=p.attempted||{};let bestIdx=-1,bestRate=0,bestName='';
+  QUESTION_BANK.forEach((sec,idx)=>{
+    let a=0,w=0;sec.questions.forEach(q=>{const k=qid(sec.name,q.num);if(att[k]!==undefined){a++;if(att[k]==='wrong')w++}});
+    if(a>=2){const rate=w/a;if(rate>bestRate){bestRate=rate;bestIdx=idx;bestName=sec.lectureShortName+' • '+sec.partAr}}
+  });
+  const link=document.getElementById('weakLink');
+  if(bestIdx>=0&&bestRate>0){link.style.display='flex';document.getElementById('weakSectionName').textContent=bestName;document.getElementById('weakSectionRate').textContent=Math.round(bestRate*100)+'%';link.dataset.sectionIdx=bestIdx;}
+  else link.style.display='none';
+}
+
+function syncLectureHeaderState(lecIdx){
+  const grp=document.querySelector(`.lecture-group[data-lec-idx="${lecIdx}"]`);if(!grp)return;
+  const header=grp.querySelector('.lecture-header'),checkIcon=header.querySelector('.lec-check i'),items=grp.querySelectorAll('.section-item'),activeCnt=grp.querySelectorAll('.section-item.active').length;
+  header.classList.remove('active','partial');
+  if(activeCnt===items.length&&items.length>0){header.classList.add('active');checkIcon.className='fas fa-check';}
+  else if(activeCnt>0){header.classList.add('partial');checkIcon.className='fas fa-minus';}
+  else{checkIcon.className='';}
+}
+
+function updateExpandAllButton(){
+  const grps=document.querySelectorAll('#section-list .lecture-group');
+  const allExp=Array.from(grps).every(g=>g.classList.contains('expanded'));
+  const btn=document.getElementById('expandAllBtn');if(btn)btn.textContent=allExp?'قفل الكل':'فتح الكل';
+}
+function toggleExpandAll(){
+  const grps=document.querySelectorAll('#section-list .lecture-group');
+  const allExp=Array.from(grps).every(g=>g.classList.contains('expanded'));
+  grps.forEach(g=>g.classList.toggle('expanded',!allExp));updateExpandAllButton();
+}
+
+function buildSectionList(){
+  const wrap=document.getElementById('section-list');if(!wrap)return;wrap.innerHTML='';
+  LECTURES.forEach((lec)=>{
+    const grp=document.createElement('div');grp.className='lecture-group'+(lec.lectureIdx===0?' expanded':'');grp.dataset.lecIdx=lec.lectureIdx;
+    const header=document.createElement('div');header.className='lecture-header active';
+    const checkWrap=document.createElement('div');checkWrap.className='lec-check-wrap';checkWrap.title='تحديد / إلغاء تحديد المحاضرة';
+    const chk=document.createElement('span');chk.className='lec-check';chk.innerHTML='<i class="fas fa-check"></i>';checkWrap.appendChild(chk);
+    checkWrap.onclick=(e)=>{e.stopPropagation();const items=grp.querySelectorAll('.section-item');const allAct=Array.from(items).every(el=>el.classList.contains('active'));items.forEach(el=>el.classList.toggle('active',!allAct));syncLectureHeaderState(lec.lectureIdx);updateToggleAllButton();};
+    const titleWrap=document.createElement('div');titleWrap.className='lec-title-wrap';
+    const titleSpan=document.createElement('span');titleSpan.className='lec-title';titleSpan.textContent=lec.nameEn;
+    const subMeta=document.createElement('span');subMeta.className='lec-sub-meta';subMeta.textContent=`${lec.partIndices.length} أجزاء • ${lec.totalQuestions} سؤال (اضغط لفتح الأجزاء)`;
+    titleWrap.appendChild(titleSpan);titleWrap.appendChild(subMeta);
+    const actionsWrap=document.createElement('div');actionsWrap.className='lec-actions';
+    const playLecBtn=document.createElement('button');playLecBtn.className='play-part-btn';playLecBtn.type='button';playLecBtn.innerHTML='<i class="fas fa-play"></i> ابدأ';playLecBtn.onclick=(e)=>{e.stopPropagation();launchQuizFromIndices(lec.partIndices);};
+    const lecPdfBtn=document.createElement('button');lecPdfBtn.className='pdf-btn';lecPdfBtn.type='button';lecPdfBtn.innerHTML='<i class="fas fa-file-pdf"></i>';lecPdfBtn.onclick=(e)=>{e.stopPropagation();openPdfModal(lec.partIndices);};
+    const infoBtn=document.createElement('button');infoBtn.className='info-btn';infoBtn.type='button';infoBtn.innerHTML='<i class="fas fa-info-circle"></i>';infoBtn.onclick=(e)=>{e.stopPropagation();showExplanation(lec.originalName);};
+    const expIcon=document.createElement('i');expIcon.className='fas fa-chevron-down lec-expand-icon';
+    actionsWrap.appendChild(playLecBtn);actionsWrap.appendChild(lecPdfBtn);actionsWrap.appendChild(infoBtn);actionsWrap.appendChild(expIcon);
+    header.appendChild(checkWrap);header.appendChild(titleWrap);header.appendChild(actionsWrap);
+    header.onclick=()=>{grp.classList.toggle('expanded');updateExpandAllButton();};
+    const partsWrap=document.createElement('div');partsWrap.className='lecture-parts';
+    lec.partIndices.forEach((pIdx)=>{
+      const part=QUESTION_BANK[pIdx];
+      const div=document.createElement('div');div.className='section-item active';div.dataset.idx=pIdx;div.dataset.lecIdx=lec.lectureIdx;
+      const partChkBtn=document.createElement('button');partChkBtn.className='part-check-btn';partChkBtn.type='button';partChkBtn.innerHTML='<i class="fas fa-check"></i>';
+      partChkBtn.onclick=(e)=>{e.stopPropagation();div.classList.toggle('active');syncLectureHeaderState(lec.lectureIdx);updateToggleAllButton();};
+      const nameDiv=document.createElement('div');nameDiv.className='sec-title';
+      const arSpan=document.createElement('span');arSpan.className='part-ar';arSpan.textContent=part.partAr;
+      const enSpan=document.createElement('span');enSpan.className='part-en';enSpan.textContent=part.nameEn;
+      nameDiv.appendChild(arSpan);nameDiv.appendChild(enSpan);
+      nameDiv.onclick=()=>{div.classList.toggle('active');syncLectureHeaderState(lec.lectureIdx);updateToggleAllButton();};
+      const partBtns=document.createElement('div');partBtns.className='part-btns';
+      const cntSpan=document.createElement('span');cntSpan.className='cnt';cntSpan.textContent=part.questions.length;
+      const playBtn=document.createElement('button');playBtn.className='play-part-btn';playBtn.type='button';playBtn.innerHTML='<i class="fas fa-play"></i> ابدأ';playBtn.onclick=(e)=>{e.stopPropagation();launchQuizFromIndices([pIdx]);};
+      const pdfBtn=document.createElement('button');pdfBtn.className='pdf-btn';pdfBtn.type='button';pdfBtn.innerHTML='<i class="fas fa-file-pdf"></i>';pdfBtn.onclick=(e)=>{e.stopPropagation();openPdfModal([pIdx]);};
+      partBtns.appendChild(cntSpan);partBtns.appendChild(playBtn);partBtns.appendChild(pdfBtn);
+      div.appendChild(partChkBtn);div.appendChild(nameDiv);div.appendChild(partBtns);partsWrap.appendChild(div);
+    });
+    grp.appendChild(header);grp.appendChild(partsWrap);wrap.appendChild(grp);
+  });
+  updateToggleAllButton();updateExpandAllButton();
+}
+
+function toggleAllSections(){const items=document.querySelectorAll('#section-list .section-item');const allActive=Array.from(items).every(el=>el.classList.contains('active'));items.forEach(el=>el.classList.toggle('active',!allActive));LECTURES.forEach(l=>syncLectureHeaderState(l.lectureIdx));updateToggleAllButton();}
+function updateToggleAllButton(){const items=document.querySelectorAll('#section-list .section-item');const activeCount=document.querySelectorAll('#section-list .section-item.active').length;const btn=document.getElementById('selectAllBtn');if(btn)btn.textContent=(activeCount===items.length&&items.length>0)?'إلغاء الكل':'تحديد الكل';}
+function toggleOptions(t){document.querySelectorAll('.sub-options').forEach(e=>e.classList.remove('show'));const target=document.getElementById(t);if(target)target.classList.add('show');document.querySelectorAll('.action-icon').forEach(e=>e.classList.remove('active'));const activeIcon=document.querySelector(`.action-icon[data-target="${t}"]`);if(activeIcon)activeIcon.classList.add('active');}
+function closeAllOptions(){document.querySelectorAll('.sub-options').forEach(e=>e.classList.remove('show'));document.querySelectorAll('.action-icon').forEach(e=>e.classList.remove('active'));const def=document.querySelector('.action-icon[data-target="modeOptions"]');if(def)def.classList.add('active');}
+function selectMode(m){state.mode=m;document.querySelectorAll('#modeOptions .action-btn').forEach(e=>{e.classList.toggle('active',e.dataset.mode===m)});closeAllOptions();}
+function selectOrder(o){state.order=o;document.querySelectorAll('#orderOptions .action-btn').forEach(e=>{e.classList.toggle('active',e.dataset.order===o)});closeAllOptions();}
+function selectTranslate(t){state.showTranslation=(t==='yes');document.querySelectorAll('#langOptions .action-btn').forEach(e=>{e.classList.toggle('active',e.dataset.translate===t)});closeAllOptions();}
+function selectTimer(s){state.timerSeconds=s;document.querySelectorAll('#timerOptions .action-btn').forEach(e=>{e.classList.toggle('active',parseInt(e.dataset.timer)===s)});closeAllOptions();}
+function toggleQuizTranslation(){state.showTranslation=!state.showTranslation;document.querySelectorAll('#langOptions .action-btn').forEach(e=>{e.classList.toggle('active',(e.dataset.translate==='yes')===state.showTranslation)});renderQuestion();}
+
+function enterApp(){
+  try{document.getElementById('main-screen').style.display='block';buildSectionList();updateHomeStats();setTheme(safeGetLS('informatics_theme')||'light');if(window.speechSynthesis){window.speechSynthesis.getVoices();window.speechSynthesis.onvoiceschanged=()=>{window.speechSynthesis.getVoices();maleEnglishVoice=null;};}}
+  catch(err){const wrap=document.getElementById('section-list');if(wrap)wrap.innerHTML='<div style="color:#9a4b4b;padding:10px;">خطأ: '+err.message+'</div>';}
+}
+function goHome(){stopTimer();document.getElementById('screen-quiz').classList.remove('active');document.getElementById('screen-results').classList.remove('active');document.getElementById('main-screen').style.display='block';updateHomeStats();}
+function quitQuiz(){if(confirm('متأكد تخرج؟')){stopTimer();goHome();}}
+function resetProgress(){if(confirm('متأكد تصفير التقدم؟')){safeRemoveLS(LS_KEY);updateHomeStats();}}
+function shuffleArray(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;}
+
+function launchQuizFromIndices(idxs){
+  if(!idxs||idxs.length===0){alert('اختار جزء واحد على الأقل!');return;}
+  let qs=[];idxs.forEach(idx=>{const sec=QUESTION_BANK[idx];sec.questions.forEach(q=>{qs.push(Object.assign({},q,{sectionName:sec.name,partAr:sec.partAr,lectureShortName:sec.lectureShortName,options:q.options.map(o=>Object.assign({},o))}));});});
+  if(qs.length===0){alert('الجزء ده مفيهوش أسئلة!');return;}
+  if(state.order==='random')qs=shuffleArray(qs);
+  state.quizQuestions=qs;state.currentIndex=0;state.correctCount=0;state.wrongCount=0;state.sessionMistakes=[];
+  state.questionStates=qs.map(()=>({selectedOption:null,answered:false,isCorrect:false,chosenIdxs:[]}));
+  document.getElementById('main-screen').style.display='none';document.getElementById('screen-quiz').classList.add('active');document.getElementById('screen-results').classList.remove('active');
+  const gridContainer=document.getElementById('questions-grid-container');if(gridContainer)gridContainer.classList.remove('show');
+  setupQuizPartNav();renderQuestion();
+}
+function startQuiz(){const activeEls=document.querySelectorAll('#section-list .section-item.active');if(activeEls.length===0){alert('اختار جزء واحد على الأقل!');return;}launchQuizFromIndices(Array.from(activeEls).map(el=>parseInt(el.dataset.idx)));}
+function reviewMistakes(){
+  const p=loadProgress(),mistakeKeys=Object.keys(p.mistakes||{});if(mistakeKeys.length===0){alert('مفيش أخطاء للمراجعة 🎉');return;}
+  let qs=[];QUESTION_BANK.forEach(sec=>{sec.questions.forEach(q=>{if(mistakeKeys.includes(qid(sec.name,q.num)))qs.push(Object.assign({},q,{sectionName:sec.name,partAr:sec.partAr,lectureShortName:sec.lectureShortName,options:q.options.map(o=>Object.assign({},o))}));});});
+  if(qs.length===0){alert('مفيش أخطاء للمراجعة 🎉');return;}
+  state.quizQuestions=qs;state.currentIndex=0;state.correctCount=0;state.wrongCount=0;state.sessionMistakes=[];state.mode='practice';
+  state.questionStates=qs.map(()=>({selectedOption:null,answered:false,isCorrect:false,chosenIdxs:[]}));
+  document.getElementById('main-screen').style.display='none';document.getElementById('screen-quiz').classList.add('active');document.getElementById('screen-results').classList.remove('active');
+  const gridContainer=document.getElementById('questions-grid-container');if(gridContainer)gridContainer.classList.remove('show');
+  setupQuizPartNav();renderQuestion();
+}
+function startWeakSectionQuiz(){const link=document.getElementById('weakLink'),idx=link.dataset.sectionIdx;if(idx!==undefined)launchQuizFromIndices([parseInt(idx)]);}
+
+function getQuizPartsList(){const list=[],seen=new Set();state.quizQuestions.forEach((q,idx)=>{if(!seen.has(q.sectionName)){seen.add(q.sectionName);list.push({key:q.sectionName,label:`${q.lectureShortName} — ${q.partAr||q.sectionName}`,firstIdx:idx,count:state.quizQuestions.filter(x=>x.sectionName===q.sectionName).length});}});return list;}
+function setupQuizPartNav(){const nav=document.getElementById('quiz-part-nav'),sel=document.getElementById('quiz-part-select');if(!nav||!sel)return;const parts=getQuizPartsList();if(parts.length<=1||state.mode!=='practice'){nav.classList.add('hidden');return;}sel.innerHTML='';parts.forEach(p=>{const opt=document.createElement('option');opt.value=p.key;opt.textContent=`${p.label} (${p.count} سؤال)`;sel.appendChild(opt);});nav.classList.remove('hidden');}
+function syncQuizPartNav(){const nav=document.getElementById('quiz-part-nav'),sel=document.getElementById('quiz-part-select'),prevB=document.getElementById('btn-prev-part'),nextB=document.getElementById('btn-next-part');if(!nav||nav.classList.contains('hidden'))return;const q=state.quizQuestions[state.currentIndex];if(!q)return;sel.value=q.sectionName;const parts=getQuizPartsList(),pIdx=parts.findIndex(p=>p.key===q.sectionName);if(prevB)prevB.disabled=(pIdx<=0);if(nextB)nextB.disabled=(pIdx<0||pIdx>=parts.length-1);}
+function jumpToPartByKey(secKey){const targetIdx=state.quizQuestions.findIndex(q=>q.sectionName===secKey);if(targetIdx>=0){state.currentIndex=targetIdx;renderQuestion();}}
+function jumpToAdjacentPart(delta){const q=state.quizQuestions[state.currentIndex];if(!q)return;const parts=getQuizPartsList(),pIdx=parts.findIndex(p=>p.key===q.sectionName),nextPartIdx=pIdx+delta;if(nextPartIdx>=0&&nextPartIdx<parts.length){state.currentIndex=parts[nextPartIdx].firstIdx;renderQuestion();}}
+
+function toggleQuestionsGrid(){const gridContainer=document.getElementById('questions-grid-container');if(!gridContainer)return;gridContainer.classList.toggle('show');if(gridContainer.classList.contains('show'))renderGridButtons();}
+function renderGridButtons(){
+  const gridDiv=document.getElementById('q-grid-buttons');if(!gridDiv)return;gridDiv.innerHTML='';
+  const groups=[],map=new Map();
+  state.quizQuestions.forEach((q,i)=>{if(!map.has(q.sectionName)){const g={title:`${q.lectureShortName} — ${q.partAr||q.sectionName}`,items:[]};map.set(q.sectionName,g);groups.push(g);}map.get(q.sectionName).items.push({q,i});});
+  groups.forEach(grp=>{
+    if(groups.length>1){const t=document.createElement('div');t.className='q-grid-group-title';t.textContent=grp.title;gridDiv.appendChild(t);}
+    const grid=document.createElement('div');grid.className='q-grid';
+    grp.items.forEach(({q,i})=>{const btn=document.createElement('button');btn.className='grid-btn';btn.textContent=(groups.length>1?q.num:i+1);const st=state.questionStates[i];if(i===state.currentIndex)btn.classList.add('current');if(st.answered)btn.classList.add(st.isCorrect?'answered-correct':'answered-wrong');btn.onclick=()=>goToSpecificQuestion(i);grid.appendChild(btn);});
+    gridDiv.appendChild(grid);
+  });
+}
+function goToSpecificQuestion(targetIndex){if(targetIndex>=0&&targetIndex<state.quizQuestions.length){state.currentIndex=targetIndex;renderQuestion();}}
+
+function renderQuestion(){
+  const idx=state.currentIndex,q=state.quizQuestions[idx],st=state.questionStates[idx];
+  state.answered=st.answered;state.selectedOptionIdx=st.selectedOption;
+  const total=state.quizQuestions.length;
+  document.getElementById('quiz-position').innerHTML=`<i class="fas fa-question-circle"></i> ${idx+1} / ${total}`;
+  document.getElementById('quiz-score').innerHTML=`<i class="fas fa-check-circle" style="color:var(--success);"></i> ${state.correctCount} <i class="fas fa-times-circle" style="color:var(--danger);margin-right:4px;"></i> ${state.wrongCount}`;
+  document.getElementById('progress-bar').style.width=((idx+1)/total*100)+'%';
+  const qIsTF=isTFQuestion(q);
+  let tagText=`<i class="fas fa-tag"></i> ${q.sectionName}`+(q.partAr?` (${q.partAr})`:'');
+  if(qIsTF)tagText+=` <span class="tf-badge">صح / غلط</span>`;
+  document.getElementById('q-section-tag').innerHTML=tagText;
+  const transBtn=document.getElementById('btn-toggle-trans');
+  if(transBtn)transBtn.innerHTML=state.showTranslation?'<i class="fas fa-language"></i> ترجمة مصرية':'<i class="fas fa-language"></i> EN فقط';
+  const gridToggleBtn=document.getElementById('btn-toggle-grid'),gridContainer=document.getElementById('questions-grid-container');
+  if(state.mode==='practice'){if(gridToggleBtn)gridToggleBtn.style.display='inline-flex';if(gridContainer&&gridContainer.classList.contains('show'))renderGridButtons();}
+  else{if(gridToggleBtn)gridToggleBtn.style.display='none';if(gridContainer)gridContainer.classList.remove('show');}
+  syncQuizPartNav();
+  wrapEnglishText(`${q.num}. ${q.en}`,document.getElementById('q-en'));
+  const qAr=document.getElementById('q-ar');
+  if(state.showTranslation&&q.ar){qAr.textContent=q.ar;qAr.style.display='block';}else{qAr.textContent='';qAr.style.display='none';}
+  const opts=document.getElementById('options');opts.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const div=document.createElement('div');div.className='option';div.dataset.idx=i;div.dataset.correct=opt.correct?'true':'false';
+    const topRow=document.createElement('div');topRow.className='option-top-row';
+    const enDiv=document.createElement('div');enDiv.className='opt-en';wrapEnglishText(opt.en,enDiv);
+    const mark=document.createElement('span');mark.className='mark';
+    topRow.appendChild(enDiv);topRow.appendChild(mark);div.appendChild(topRow);
+    const arDiv=document.createElement('div');arDiv.className='opt-ar';arDiv.textContent=opt.ar||'';arDiv.style.display=state.showTranslation&&opt.ar?'block':'none';
+    div.appendChild(arDiv);div.onclick=()=>onOptionClick(i);opts.appendChild(div);
+  });
+  if(st.answered){
+    const chosenIdxs=st.chosenIdxs;
+    document.querySelectorAll('.option').forEach(el=>{const idxOpt=parseInt(el.dataset.idx);el.classList.add('disabled');if(el.dataset.correct==='true'){el.classList.add('correct');el.querySelector('.mark').textContent='✅';}else if(chosenIdxs.includes(idxOpt)){el.classList.add('wrong');el.querySelector('.mark').textContent='❌';}if(st.selectedOption===idxOpt)el.classList.add('selected');});
+    const fb=document.getElementById('feedback');fb.classList.remove('hidden');fb.className='feedback-box '+(st.isCorrect?'correct':'wrong');
+    let correctLabels=qIsTF?((q.options.find(o=>o.correct)||{}).en==='True'?'True (صح)':'False (غلط)'):q.options.map(o=>o.correct?o.en:null).filter(Boolean).join('، ');
+    fb.innerHTML=`<div class="fb-title">${st.isCorrect?'✅ برافو، صح!':'❌ غلط'}</div>${!st.isCorrect?`<div><b>الصح:</b> ${correctLabels}</div>`:''}<div class="fb-explain">💡 ${q.explain_ar||''}</div>`;
+  }else{document.getElementById('feedback').classList.add('hidden');document.getElementById('feedback').innerHTML='';}
+  const nextBtn=document.getElementById('btn-next'),prevBtn=document.getElementById('btn-prev');
+  prevBtn.disabled=(idx===0);const isLast=idx===total-1;
+  if(state.mode==='test'){
+    nextBtn.disabled=(state.selectedOptionIdx===null);nextBtn.innerHTML=`<i class="fas fa-arrow-left"></i> ${isLast?'إنهاء ✅':'التالي'}`;
+    nextBtn.onclick=()=>{if(state.selectedOptionIdx===null)return;if(!state.answered){const q2=state.quizQuestions[state.currentIndex];const isCorrect=isTFQuestion(q2)?((document.querySelector(`.option[data-idx="${state.selectedOptionIdx}"]`)||{}).dataset?.correct==='true'):q2.options[state.selectedOptionIdx].correct;finalizeAnswer(isCorrect,[state.selectedOptionIdx]);}if(state.currentIndex<state.quizQuestions.length-1){state.currentIndex++;renderQuestion();}else{showResults();}};
+  }else{
+    nextBtn.disabled=false;nextBtn.innerHTML=isLast?`<i class="fas fa-flag-checkered"></i> إنهاء`:`<i class="fas fa-arrow-left"></i> التالي`;
+    nextBtn.onclick=()=>{if(!state.answered){alert('اختار إجابة الأول!');return;}if(state.currentIndex<state.quizQuestions.length-1){state.currentIndex++;renderQuestion();}else{showResults();}};
+  }
+  if(!st.answered)startTimer();else stopTimer();
+}
+
+function onOptionClick(i){if(state.answered)return;state.selectedOptionIdx=i;document.querySelectorAll('.option').forEach(el=>el.classList.remove('selected'));document.querySelector(`.option[data-idx="${i}"]`).classList.add('selected');if(state.mode==='test'){document.getElementById('btn-next').disabled=false;}else{submitSingleAnswer(i);}}
+function submitSingleAnswer(i){const q=state.quizQuestions[state.currentIndex];const isCorrect=isTFQuestion(q)?(document.querySelector(`.option[data-idx="${i}"]`).dataset.correct==='true'):!!q.options[i].correct;finalizeAnswer(isCorrect,[i]);}
+function finalizeAnswer(isCorrect,chosenIdxs){
+  stopTimer();state.answered=true;const idx=state.currentIndex,st=state.questionStates[idx],q=state.quizQuestions[idx];
+  st.selectedOption=state.selectedOptionIdx;st.answered=true;st.isCorrect=isCorrect;st.chosenIdxs=chosenIdxs;
+  if(isCorrect)state.correctCount++;else state.wrongCount++;
+  const p=loadProgress(),key=qid(q.sectionName,q.num);p.attempted=p.attempted||{};p.mistakes=p.mistakes||{};p.attempted[key]=isCorrect?'correct':'wrong';
+  if(isCorrect)delete p.mistakes[key];else p.mistakes[key]=true;saveProgress(p);
+  if(!isCorrect)state.sessionMistakes.push({q,chosenIdxs});renderQuestion();
+}
+function previousQuestion(){if(state.currentIndex>0){state.currentIndex--;renderQuestion();}}
+
+function showResults(){
+  stopTimer();document.getElementById('screen-quiz').classList.remove('active');document.getElementById('screen-results').classList.add('active');document.getElementById('mistakes-list-wrap').classList.add('hidden');
+  const total=state.quizQuestions.length,pct=total?Math.round((state.correctCount/total)*100):0;
+  document.getElementById('result-pct').textContent=pct+'%';document.getElementById('score-circle').style.setProperty('--pct',pct);
+  document.getElementById('res-total').textContent=total;document.getElementById('res-correct').textContent=state.correctCount;document.getElementById('res-wrong').textContent=state.wrongCount;
+  document.getElementById('btn-show-mistakes').classList.toggle('hidden',state.sessionMistakes.length===0);
+}
+
+function showMistakesList(){
+  const wrap=document.getElementById('mistakes-list-wrap'),list=document.getElementById('mistakes-list');list.innerHTML='';
+  state.sessionMistakes.forEach(m=>{
+    const q=m.q;let yourAnswers='',correctAnswers='';
+    if(isTFQuestion(q)){yourAnswers=m.chosenIdxs.length?m.chosenIdxs.map(i=>i===0?'True (صح)':'False (غلط)').join('، '):'محلتش (الوقت خلص)';correctAnswers=(q.options.find(o=>o.correct)||{}).en==='True'?'True (صح)':'False (غلط)';}
+    else{yourAnswers=m.chosenIdxs.length?m.chosenIdxs.map(i=>q.options[i].en).join('، '):'محلتش (الوقت خلص)';correctAnswers=q.options.map(o=>o.correct?o.en:null).filter(Boolean).join('، ');}
+    const div=document.createElement('div');div.className='mistake-item';
+    const toggleBtn=document.createElement('button');toggleBtn.className='mistake-toggle';toggleBtn.innerHTML='<i class="fas fa-eye"></i> عرض السؤال';
+    const detailDiv=document.createElement('div');detailDiv.className='mistake-detail';detailDiv.style.display='none';
+    const qHeader=document.createElement('div');qHeader.style.fontWeight='bold';qHeader.style.marginBottom='6px';qHeader.textContent=`${q.num}. ${q.en}`;detailDiv.appendChild(qHeader);
+    if(q.ar){const qArH=document.createElement('div');qArH.style.color='var(--muted)';qArH.style.marginBottom='8px';qArH.style.direction='rtl';qArH.style.textAlign='right';qArH.textContent=q.ar;detailDiv.appendChild(qArH);}
+    const optsDiv=document.createElement('div');
+    q.options.forEach((opt,i)=>{const row=document.createElement('div');row.className='opt-row';const label=document.createElement('span');label.className='opt-label';label.textContent=opt.en+(opt.ar?' — '+opt.ar:'');const status=document.createElement('span');status.className='opt-status';if(opt.correct){status.textContent='✅';status.style.color='var(--success)';}else if(m.chosenIdxs.includes(i)){status.textContent='❌';status.style.color='var(--danger)';}else{status.textContent='—';status.style.color='var(--muted)';}row.appendChild(label);row.appendChild(status);optsDiv.appendChild(row);});
+    detailDiv.appendChild(optsDiv);
+    const explainDiv=document.createElement('div');explainDiv.style.marginTop='8px';explainDiv.style.color='var(--muted)';explainDiv.style.direction='rtl';explainDiv.style.textAlign='right';explainDiv.textContent=`💡 ${q.explain_ar||''}`;detailDiv.appendChild(explainDiv);
+    toggleBtn.onclick=()=>{const vis=detailDiv.style.display!=='none';detailDiv.style.display=vis?'none':'block';toggleBtn.innerHTML=vis?'<i class="fas fa-eye"></i> عرض السؤال':'<i class="fas fa-eye-slash"></i> إخفاء السؤال';};
+    div.innerHTML=`<div class="m-q">${q.num}. ${q.en}</div><div class="m-you">إجابتك: ${yourAnswers}</div><div class="m-correct">الصح: ${correctAnswers}</div>`;
+    div.appendChild(toggleBtn);div.appendChild(detailDiv);list.appendChild(div);
+  });
+  wrap.classList.remove('hidden');wrap.scrollIntoView({behavior:'smooth'});
+}
+
+function stopTimer(){if(state.timerInterval){clearInterval(state.timerInterval);state.timerInterval=null;}const b=document.getElementById('timer-badge');b.classList.add('hidden');b.classList.remove('warn','danger');}
+function startTimer(){stopTimer();if(!state.timerSeconds||state.timerSeconds<=0)return;const badge=document.getElementById('timer-badge');state.timeLeft=state.timerSeconds;badge.classList.remove('hidden','warn','danger');badge.innerHTML=`<i class="fas fa-hourglass-half"></i> ${state.timeLeft}`;state.timerInterval=setInterval(()=>{state.timeLeft--;if(state.timeLeft<=0){badge.innerHTML=`<i class="fas fa-hourglass-end"></i> 0`;stopTimer();onTimeUp();return;}badge.innerHTML=`<i class="fas fa-hourglass-half"></i> ${state.timeLeft}`;badge.classList.toggle('warn',state.timeLeft<=3&&state.timeLeft>1);badge.classList.toggle('danger',state.timeLeft<=1);},1000);}
+function onTimeUp(){if(state.answered)return;finalizeAnswer(false,state.selectedOptionIdx!==null?[state.selectedOptionIdx]:[]);}
+
+function getMaleEnglishVoice(){if(maleEnglishVoice)return maleEnglishVoice;const voices=window.speechSynthesis.getVoices();let v=voices.find(v=>v.lang==='en-US'&&v.name.toLowerCase().includes('male'))||voices.find(v=>v.lang==='en-GB'&&v.name.toLowerCase().includes('male'))||voices.find(v=>v.lang.startsWith('en')&&v.name.toLowerCase().includes('male'))||voices.find(v=>v.lang.startsWith('en'));maleEnglishVoice=v;return v;}
+function speakWord(word){if(!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.7;u.pitch=1;u.volume=1;const v=getMaleEnglishVoice();if(v)u.voice=v;window.speechSynthesis.speak(u);}
+
+function wrapEnglishText(text,container){
+  if(!container)return;container.innerHTML='';if(!text)return;
+  const tempDiv=document.createElement('div');tempDiv.innerHTML=text;
+  function processNodes(node,target){
+    node.childNodes.forEach(child=>{
+      if(child.nodeType===Node.TEXT_NODE){
+        const words=child.textContent.split(' ');
+        words.forEach((word,idx)=>{
+          if(word.trim()===''){target.appendChild(document.createTextNode(' '));return;}
+          const span=document.createElement('span');span.className='word-en';span.textContent=word;
+          let pressTimer=null;
+          const startPress=()=>{pressTimer=setTimeout(()=>{speakWord(word.replace(/[^a-zA-Z]/g,''));span.classList.add('speaking');setTimeout(()=>span.classList.remove('speaking'),600);const hint=document.getElementById('speech-hint');hint.textContent=`🔊 ${word}`;hint.classList.add('show');setTimeout(()=>hint.classList.remove('show'),900);},800);};
+          const endPress=()=>{if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}};
+          span.addEventListener('pointerdown',startPress);span.addEventListener('pointerup',endPress);span.addEventListener('pointerleave',endPress);
+          span.addEventListener('touchstart',startPress,{passive:true});span.addEventListener('touchend',endPress,{passive:true});
+          target.appendChild(span);if(idx<words.length-1)target.appendChild(document.createTextNode(' '));
+        });
+      }else if(child.nodeType===Node.ELEMENT_NODE){const clone=child.cloneNode(false);target.appendChild(clone);processNodes(child,clone);}
+    });
+  }
+  processNodes(tempDiv,container);
+}
+
+function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function getMatchedLectureForSections(indices){return LECTURES.find(l=>l.partIndices.length===indices.length&&l.partIndices.every((pi,i)=>pi===indices[i]));}
+function getPdfSelectionTitle(indices){const matchedLec=getMatchedLectureForSections(indices);if(matchedLec)return matchedLec.nameEn;if(indices.length===1)return QUESTION_BANK[indices[0]].lectureShortName+' — '+QUESTION_BANK[indices[0]].nameEn;return `عدد ${indices.length} أجزاء مختارة`;}
+function openPdfModalForSelected(){const activeEls=document.querySelectorAll('#section-list .section-item.active');if(activeEls.length===0){alert('اختار جزء واحد على الأقل لتحميله!');return;}openPdfModal(Array.from(activeEls).map(el=>parseInt(el.dataset.idx)));}
+
+function openPdfModal(sectionIndices){
+  if(pdfGenerating)return;pdfTargetSections=sectionIndices.slice();
+  const totalQ=pdfTargetSections.reduce((sum,idx)=>sum+QUESTION_BANK[idx].questions.length,0);
+  document.getElementById('pdfModalTargetInfo').innerHTML=`<b>المحتوى:</b> ${escHtml(getPdfSelectionTitle(pdfTargetSections))}<br><b>إجمالي الأسئلة:</b> ${totalQ} سؤال`;
+  document.getElementById('pdfIncludeArabic').checked=state.showTranslation;
+  document.getElementById('pdfProgressWrap').classList.remove('show');document.getElementById('pdfProgressFill').style.width='0%';
+  document.getElementById('btnDirectPdf').disabled=false;document.getElementById('btnPrintPdf').disabled=false;document.getElementById('btnCancelPdf').classList.add('hidden');
+  document.getElementById('pdfModal').classList.add('show');
+}
+function closePdfModal(){if(pdfGenerating)return;document.getElementById('pdfModal').classList.remove('show');}
+function cancelPdfGeneration(){pdfCancelRequested=true;document.getElementById('pdfProgressText').textContent='جارٍ الإلغاء...';}
+function setPdfBusyUI(busy){pdfGenerating=busy;document.getElementById('btnDirectPdf').disabled=busy;document.getElementById('btnPrintPdf').disabled=busy;document.getElementById('btnCancelPdf').classList.toggle('hidden',!busy);document.getElementById('pdfProgressWrap').classList.toggle('show',busy);}
+function getPdfOptions(){return{mode:(document.querySelector('input[name="pdfAnswerMode"]:checked')||{}).value||'solved',includeArabic:document.getElementById('pdfIncludeArabic').checked};}
+function buildPdfHeaderHtml(sectionName,totalQ,mode){const modeLabel=mode==='solved'?'بنك أسئلة محلول بالإجابات والشرح':(mode==='exam_key'?'ورقة امتحان + مفتاح إجابة':'ورقة امتحان بدون إجابات');return `<div class="pdf-doc-header"><h2>Health Education QBank</h2><div class="pdf-sec-name">${escHtml(sectionName)}</div><div class="pdf-meta">إجمالي الأسئلة: ${totalQ} | النمط: ${modeLabel} | Created by MR. YASSIN THARWAT</div></div>`;}
+function buildPdfPartBannerHtml(part){return `<div class="pdf-part-banner"><div class="pb-en">${escHtml(part.lectureShortName)} — ${escHtml(part.nameEn)}</div><div class="pb-ar">${escHtml(part.partAr)} (${part.questions.length} سؤال)</div></div>`;}
+
+function buildPdfQuestionHtml(q,displayNum,secLabel,opts){
+  const isSolved=(opts.mode==='solved'),qIsTF=isTFQuestion(q),badges=`<span class="pdf-badge">${qIsTF?'True / False':'MCQ'}</span>`,secTag=secLabel?`<span>${escHtml(secLabel)}</span>`:`<span>سؤال رقم ${displayNum}</span>`;
+  let html=`<div class="pdf-q-card"><div class="pdf-q-top">${secTag}<div class="pdf-q-badges">${badges}</div></div><div class="pdf-q-en">${displayNum}. ${escHtml(q.en)}</div>`;
+  if(opts.includeArabic&&q.ar)html+=`<div class="pdf-q-ar">${escHtml(q.ar)}</div>`;
+  html+=`<div class="pdf-opts">`;
+  q.options.forEach(o=>{const cls=(isSolved&&o.correct)?'pdf-opt correct':'pdf-opt',mark=(isSolved&&o.correct)?' ✓':'';html+=`<div class="${cls}"><div class="pdf-opt-en">${escHtml(o.en)}${mark}</div>${(opts.includeArabic&&o.ar)?`<div class="pdf-opt-ar">${escHtml(o.ar)}</div>`:''}</div>`;});
+  html+=`</div>`;
+  if(isSolved&&q.explain_ar)html+=`<div class="pdf-explain">💡 <b>التوضيح:</b> ${escHtml(q.explain_ar)}</div>`;
+  html+=`</div>`;return html;
+}
+function getShortAnswerLabel(q){if(isTFQuestion(q)){const t=q.options.find(o=>o.correct);return t?(t.en==='True'?'True':'False'):'-';}const idx=(q.options||[]).findIndex(o=>o.correct);return idx<0?'-':(['A','B','C','D'][idx]||String(idx+1));}
+function collectPdfItems(){const items=[];let globalNum=1;const multi=pdfTargetSections.length>1;pdfTargetSections.forEach(sIdx=>{const sec=QUESTION_BANK[sIdx];sec.questions.forEach((q,qIndex)=>{items.push({q,num:multi?globalNum:q.num,secLabel:multi?sec.name:'',isFirstInPart:(multi&&qIndex===0),part:sec});globalNum++;});});return items;}
+function getPdfFileName(){const m=getMatchedLectureForSections(pdfTargetSections);if(m){return `${m.nameEn.replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'Health_Education_QBank'}.pdf`;}if(pdfTargetSections.length===1){const s=QUESTION_BANK[pdfTargetSections[0]];return `${(s.lectureShortName+'_'+s.nameEn).replace(/[^a-zA-Z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'Health_Education_QBank'}.pdf`;}return `Health_Education_QBank_${pdfTargetSections.length}_Parts.pdf`;}
+
+async function generateDirectPdf(){
+  if(typeof html2canvas==='undefined'||!window.jspdf||!window.jspdf.jsPDF){alert('مكتبة إنشاء PDF المباشر غير متاحة بدون نت. هيتم فتح الطباعة والحفظ كـ PDF من المتصفح.');await printAsPdf();return;}
+  const opts=getPdfOptions(),items=collectPdfItems(),titleName=getPdfSelectionTitle(pdfTargetSections);
+  pdfCancelRequested=false;setPdfBusyUI(true);
+  const progText=document.getElementById('pdfProgressText'),progFill=document.getElementById('pdfProgressFill');
+  progText.textContent='جارٍ تنسيق الصفحات...';progFill.style.width='20%';
+  const staging=document.createElement('div');staging.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;z-index:-1;';document.body.appendChild(staging);
+  try{
+    const MAX_CONTENT_H=1035,pagesHtml=[];let currentBox=document.createElement('div');currentBox.className='pdf-page-box';staging.appendChild(currentBox);
+    currentBox.innerHTML=buildPdfHeaderHtml(titleName,items.length,opts.mode);
+    for(let i=0;i<items.length;i++){
+      const item=items[i];
+      if(item.isFirstInPart){const bTemp=document.createElement('div');bTemp.innerHTML=buildPdfPartBannerHtml(item.part);const bEl=bTemp.firstElementChild;currentBox.appendChild(bEl);if(currentBox.scrollHeight>MAX_CONTENT_H&&currentBox.children.length>1){currentBox.removeChild(bEl);pagesHtml.push(currentBox.innerHTML);currentBox.innerHTML='';currentBox.appendChild(bEl);}}
+      const temp=document.createElement('div');temp.innerHTML=buildPdfQuestionHtml(item.q,item.num,item.secLabel,opts);const cardEl=temp.firstElementChild;currentBox.appendChild(cardEl);
+      if(currentBox.scrollHeight>MAX_CONTENT_H&&currentBox.children.length>1){currentBox.removeChild(cardEl);pagesHtml.push(currentBox.innerHTML);currentBox.innerHTML='';currentBox.appendChild(cardEl);}
+    }
+    if(currentBox.children.length>0)pagesHtml.push(currentBox.innerHTML);
+    if(opts.mode==='exam_key'){
+      currentBox.innerHTML='<div class="pdf-key-title">مفتاح الإجابات الصح (Answer Key)</div><div class="pdf-key-grid"></div>';const grid=currentBox.querySelector('.pdf-key-grid');
+      for(let i=0;i<items.length;i++){const kDiv=document.createElement('div');kDiv.className='pdf-key-item';kDiv.textContent=`${items[i].num}: ${getShortAnswerLabel(items[i].q)}`;grid.appendChild(kDiv);if(currentBox.scrollHeight>MAX_CONTENT_H){grid.removeChild(kDiv);pagesHtml.push(currentBox.innerHTML);currentBox.innerHTML='<div class="pdf-key-title">مفتاح الإجابات (تابع)</div><div class="pdf-key-grid"></div>';currentBox.querySelector('.pdf-key-grid').appendChild(kDiv);}}
+      if(currentBox.querySelector('.pdf-key-grid').children.length>0)pagesHtml.push(currentBox.innerHTML);
+    }
+    const {jsPDF}=window.jspdf,pdf=new jsPDF({orientation:'p',unit:'mm',format:'a4'}),totalPages=pagesHtml.length;
+    for(let p=0;p<totalPages;p++){
+      if(pdfCancelRequested){setPdfBusyUI(false);return;}
+      progText.textContent=`جارٍ إنشاء صفحة ${p+1} من ${totalPages}...`;progFill.style.width=(25+Math.round(((p+1)/totalPages)*70))+'%';
+      currentBox.innerHTML=pagesHtml[p]+`<div class="pdf-page-footer"><span>صفحة ${p+1} من ${totalPages}</span><span>Created by MR. YASSIN THARWAT</span></div>`;
+      await new Promise(r=>setTimeout(r,15));
+      const canvas=await html2canvas(currentBox,{scale:1.75,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:794});
+      const imgData=canvas.toDataURL('image/jpeg',0.88),imgW=210,imgH=Math.min(297,(canvas.height*imgW)/canvas.width);
+      if(p>0)pdf.addPage();pdf.addImage(imgData,'JPEG',0,0,imgW,imgH);
+    }
+    progFill.style.width='100%';progText.textContent='تم تجهيز الملف بنجاح!';pdf.save(getPdfFileName());
+    setTimeout(()=>{setPdfBusyUI(false);closePdfModal();},600);
+  }catch(err){alert('حصل خطأ: '+err.message);setPdfBusyUI(false);await printAsPdf();}
+  finally{if(staging.parentNode)staging.parentNode.removeChild(staging);}
+}
+
+async function printAsPdf(){
+  const opts=getPdfOptions(),items=collectPdfItems(),titleName=getPdfSelectionTitle(pdfTargetSections);
+  let html='<div class="pdf-page-box">'+buildPdfHeaderHtml(titleName,items.length,opts.mode);
+  items.forEach(item=>{if(item.isFirstInPart)html+=buildPdfPartBannerHtml(item.part);html+=buildPdfQuestionHtml(item.q,item.num,item.secLabel,opts);});
+  if(opts.mode==='exam_key'){html+='<div class="pdf-key-title">مفتاح الإجابات الصح (Answer Key)</div><div class="pdf-key-grid">';items.forEach(item=>{html+=`<div class="pdf-key-item">${item.num}: ${escHtml(getShortAnswerLabel(item.q))}</div>`;});html+='</div>';}
+  html+='</div>';document.getElementById('print-area').innerHTML=html;document.getElementById('pdfModal').classList.remove('show');setTimeout(()=>window.print(),150);
+}
+
+document.addEventListener('click',function(e){const btn=e.target.closest('.big-btn');if(!btn)return;const rect=btn.getBoundingClientRect();const ripple=document.createElement('span');ripple.className='ripple';const size=Math.max(rect.width,rect.height);ripple.style.width=ripple.style.height=size+'px';ripple.style.left=(e.clientX-rect.left-size/2)+'px';ripple.style.top=(e.clientY-rect.top-size/2)+'px';btn.appendChild(ripple);setTimeout(()=>ripple.remove(),500);});
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',enterApp);}else{enterApp();}
+</script>
+<script>
+(function(){
+  // تغيير نص زر الترجمة في الشاشة الرئيسية ونافذة الـ PDF إلى "ترجمة" فقط
+  var langBtn = document.querySelector('#langOptions .action-btn[data-translate="yes"]');
+  if (langBtn) langBtn.textContent = 'ترجمة';
+
+  var pdfCb = document.getElementById('pdfIncludeArabic');
+  if (pdfCb && pdfCb.nextElementSibling) {
+    pdfCb.nextElementSibling.textContent = 'تضمين الترجمة للأسئلة والاختيارات';
+  }
+
+  // تغيير نص زر الترجمة جوه صفحة الأسئلة إلى "ترجمة" فقط
+  var origRenderQuestion = window.renderQuestion;
+  if (typeof origRenderQuestion === 'function') {
+    window.renderQuestion = function() {
+      origRenderQuestion.apply(this, arguments);
+      var transBtn = document.getElementById('btn-toggle-trans');
+      if (transBtn) {
+        transBtn.innerHTML = state.showTranslation
+          ? '<i class="fas fa-language"></i> ترجمة'
+          : '<i class="fas fa-language"></i> EN فقط';
+      }
+    };
+  }
+
+  // كتابة أسماء الأجزاء بالإنجليزي فقط جوه شبكة الأسئلة
+  window.renderGridButtons = function() {
+    var gridDiv = document.getElementById('q-grid-buttons');
+    if (!gridDiv) return;
+    gridDiv.innerHTML = '';
+    var groups = [], map = new Map();
+    state.quizQuestions.forEach(function(q, i) {
+      if (!map.has(q.sectionName)) {
+        var sec = QUESTION_BANK.find(function(s) { return s.name === q.sectionName; });
+        var enTitle = sec ? sec.nameEn : (q.sectionName.split(' • ')[1] || q.sectionName);
+        var g = { title: enTitle, items: [] };
+        map.set(q.sectionName, g);
+        groups.push(g);
+      }
+      map.get(q.sectionName).items.push({ q: q, i: i });
+    });
+    groups.forEach(function(grp) {
+      var t = document.createElement('div');
+      t.className = 'q-grid-group-title';
+      t.dir = 'ltr';
+      t.style.textAlign = 'left';
+      t.textContent = grp.title;
+      gridDiv.appendChild(t);
+
+      var grid = document.createElement('div');
+      grid.className = 'q-grid';
+      grp.items.forEach(function(item) {
+        var q = item.q, i = item.i;
+        var btn = document.createElement('button');
+        btn.className = 'grid-btn';
+        btn.textContent = (groups.length > 1 ? q.num : i + 1);
+        var st = state.questionStates[i];
+        if (i === state.currentIndex) btn.classList.add('current');
+        if (st && st.answered) btn.classList.add(st.isCorrect ? 'answered-correct' : 'answered-wrong');
+        btn.onclick = function() { goToSpecificQuestion(i); };
+        grid.appendChild(btn);
+      });
+      gridDiv.appendChild(grid);
+    });
+  };
+})();
+</script>
+</body>
+</html>
